@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CBT Simulation Studio — Projeto Visual</title>
+    <link rel="stylesheet" href="assets/editor.css">
+    <link rel="stylesheet" href="assets/object-menu.css">
+    <script defer src="assets/library.js"></script>
+    <script defer src="assets/profiles.js"></script>
+    <script defer src="assets/engine.js"></script>
+    <script defer src="assets/draw.js"></script>
+    <script defer src="assets/object-menu.js"></script>
+    <script defer src="assets/viewport.js"></script>
+    <script defer src="assets/project-data.js"></script>
+<script defer src="assets/web-api.js"></script>
+<script defer src="assets/editor.js"></script>
+</head>
+<body>
+    <header class="top">
+        <strong>PROJETO</strong>
+        <select id="projects" aria-label="Selecionar simulador"></select>
+        <button id="new" class="primary">＋ NOVO PROJETO</button>
+        <button id="importJSON" title="Criar projeto a partir de JSON">↥ CARREGAR JSON</button>
+        <button id="exportJSON" title="Exportar o modelo visual atual">↧ SALVAR JSON</button>
+        <input id="jsonFile" type="file" accept=".json,application/json" hidden>
+        <span id="status" role="status">Carregando…</span>
+        <span class="spacer"></span>
+        <button id="fullscreen" class="icon" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+    </header>
+    <nav id="tabs">
+        <button data-tab="visual" class="active">PROJETO VISUAL</button>
+        <button data-tab="code">CÓDIGO</button>
+        <button data-tab="test">TESTES</button>
+        <button data-tab="publish">PUBLICAÇÃO</button>
+        <a href="../index.html" title="Voltar ao portal">⌂ STUDIO</a><a href="assets/ajuda.html" target="_blank" rel="noopener">AJUDA</a>
+    </nav>
+    <main>
+        <section id="visual" class="pane">
+            <div id="legacy" hidden>
+                <h2>Simulador existente</h2>
+                <p>Este simulador foi desenvolvido em JavaScript antes da introdução do editor visual. Seu modelo e sua IHM não foram alterados.</p>
+                <button data-open-code>ACESSAR CÓDIGO</button>
+                <button data-open-publish>PUBLICAÇÃO</button>
+                <button data-new-project class="primary">CRIAR PROJETO VISUAL</button>
+            </div>
+            <div id="workbench">
+                <div class="toolbar">
+                    <button id="saveProject" title="Salvar projeto e gerar JavaScript (Ctrl+S)" class="primary">✓ SALVAR</button>
+                    <span class="sep"></span>
+                    <button id="selectTool" class="icon active" title="Selecionar e mover" aria-label="Selecionar">↖</button>
+                    <button id="connectTool" class="icon" title="Conectar portas" aria-label="Conectar">⤴</button>
+                    <button id="boardTool" title="Traçar quadro elétrico pelo mouse" aria-label="Traçar quadro">▭ QUADRO</button>
+                    <button id="panTool" class="icon" title="Deslocar a área de trabalho" aria-label="Deslocar">✥</button>
+                    <span class="sep"></span>
+                    <button id="undo" class="icon" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
+                    <button id="redo" class="icon" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>
+                    <button id="copy" class="icon" title="Copiar (Ctrl+C)" aria-label="Copiar">▣</button>
+                    <button id="paste" class="icon" title="Colar (Ctrl+V)" aria-label="Colar">▤</button>
+                    <button id="remove" class="icon danger" title="Excluir (Delete)" aria-label="Excluir">✕</button>
+                    <select id="align" title="Alinhar objetos selecionados" aria-label="Alinhar">
+                        <option value="">Alinhar</option><option value="x">Vertical</option><option value="y">Horizontal</option>
+                    </select>
+                    <span class="spacer"></span>
+                    <button id="toggleLibrary" class="icon" title="Exibir/ocultar biblioteca" aria-label="Biblioteca">◧</button>
+                    <button id="toggleProps" class="icon" title="Exibir/ocultar propriedades" aria-label="Propriedades">◨</button>
+                    <button id="zoomOut" class="icon" title="Reduzir zoom" aria-label="Reduzir zoom">−</button>
+                    <span id="zoomLabel">100%</span>
+                    <button id="zoomIn" class="icon" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+                    <button id="fit" class="icon" title="Ajustar desenho" aria-label="Ajustar desenho">⊡</button>
+                </div>
+                <div id="workspace">
+                    <aside id="library" class="side">
+                        <div class="sidehead"><strong>BIBLIOTECA</strong><small>Arraste um componente</small></div>
+                        <div class="sidebody">
+                            <input id="filter" type="search" placeholder="Buscar componente" aria-label="Buscar componente">
+                            <div id="palette"></div>
+                        </div>
+                    </aside>
+                    <div class="split" id="splitLeft" role="separator" aria-label="Redimensionar biblioteca"></div>
+                    <div id="canvasPanel">
+                        <svg id="design" role="group" aria-label="Área de desenho da IHM"></svg>
+                        <div class="legend">
+                            <span><i style="--c:#e5a65c"></i>CC</span>
+                            <span><i style="--c:#d39cf5"></i>Eixo</span>
+                            <span><i style="--c:#48b6eb"></i>Fluido</span>
+                            <span><i style="--c:#8dd4ac"></i>Sinal</span>
+                        </div>
+                    </div>
+                    <div class="split" id="splitRight" role="separator" aria-label="Redimensionar propriedades"></div>
+                    <aside id="properties" class="side">
+                        <div class="sidehead"><strong>PROPRIEDADES</strong><small id="objectType">Selecione um objeto</small></div>
+                        <div class="sidebody" id="inspector"></div>
+                    </aside>
+                </div>
+                <footer class="footer"><span id="hint">Arraste os componentes ou clique para inserir.</span><span class="spacer"></span><span id="counts"></span></footer>
+            </div>
+        </section>
+        <section id="code" class="pane" hidden>
+            <div class="toolbar">
+                <label for="fileChoice">Arquivo</label>
+                <select id="fileChoice"></select>
+                <button id="saveCode" class="primary">✓ SALVAR</button>
+                <button id="importCode" title="Importar código">↥ IMPORTAR</button>
+                <input type="file" id="sourceFile" hidden>
+                <span id="codeHint" class="muted"></span>
+            </div>
+            <div class="codewrap"><pre id="gutter" aria-hidden="true"></pre><textarea id="source" spellcheck="false" wrap="off" aria-label="Código-fonte"></textarea></div>
+        </section>
+        <section id="test" class="pane" hidden>
+            <div id="testLegacy" hidden><h2>Testes de simulador legado</h2><p>Execute o SIM 01 ou SIM 02 na aba Integração, conforme o fluxo anterior.</p></div>
+            <div id="testBench">
+                <div class="toolbar">
+                    <button id="run" class="primary" title="Executar simulação">▶ EXECUTAR</button>
+                    <button id="pause" title="Pausar">Ⅱ</button>
+                    <button id="reset" title="Reiniciar">↺</button>
+                    <label for="trendSignal">Tendência</label><select id="trendSignal"></select>
+                    <details id="oscMenu"><summary>Osciloscópios</summary><div id="extraSignals"></div></details>
+                    <span class="spacer"></span><span id="clock" class="muted">0,0 s</span>
+                    <button id="testZoomOut" class="icon" title="Reduzir zoom" aria-label="Reduzir zoom">−</button>
+                    <span id="testZoomLevel">100%</span>
+                    <button id="testZoomIn" class="icon" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+                    <button id="testFit" class="icon" title="Ajustar IHM">⊡</button>
+                </div>
+                <div class="testgrid">
+                    <div class="testdiagram"><svg id="preview" aria-label="IHM em teste"></svg><div class="testhint">Botão direito no equipamento para operar; arraste com o esquerdo para deslocar. Selecione uma variável para acompanhar a tendência.</div></div>
+                    <aside class="side telemetry"><div class="sidehead"><strong>SINAIS</strong></div><div class="sidebody" id="telemetry"></div></aside>
+                </div>
+                <div id="trendSplit" role="separator" tabindex="0" aria-label="Ajustar altura dos gráficos"></div>
+                <div id="trendArea"><div class="trend"><canvas id="trend" aria-label="Gráfico de tendência"></canvas><span id="trendValue"></span></div><div id="extraCharts"></div></div>
+                <div class="footer"><span id="testMessage">Prévia local do núcleo padrão; extensões custom.js só executam no pacote Node.</span></div>
+            </div>
+        </section>
+        <section id="publish" class="pane publication" hidden>
+            <h2>Publicar simulador</h2>
+            <p>Gere um ZIP de simulador Web independente para abrir diretamente no navegador.</p>
+            <div class="toolbar"><label for="port">Porta (referência local)</label><input id="port" type="number" min="1024" max="65535" value="8093"><button id="publishButton" class="primary">GERAR PACOTE WEB</button></div>
+            <pre id="result" role="status"></pre>
+            <div id="downloadArea" hidden><a id="downloadZip" class="download">BAIXAR ZIP</a></div>
+            <p class="muted">Extraia o ZIP e abra index.html. Para publicar, envie a pasta extraída ao GitHub. O simulador usa a comunicação virtual do navegador.</p>
+        </section>
+    </main>
+    <dialog id="newDialog">
+        <form id="newForm">
+            <h2>Novo projeto visual</h2>
+            <label for="projectName">Nome</label>
+            <input id="projectName" required pattern="[A-Za-z0-9_]{1,40}" maxlength="40" placeholder="SIM_06" autocomplete="off">
+            <label for="template">Modelo inicial</label>
+            <select id="template"><option value="blank">Projeto em branco</option><option value="lamp">Circuito CC — lâmpada</option><option value="motor">Acionamento de motor CC</option><option value="pump">Bomba e recirculação hidráulica</option></select>
+            <p class="muted">Use letras, números e sublinhado. Os projetos são independentes dos simuladores instalados.</p>
+            <p id="newError" class="error" role="alert"></p>
+            <div class="dialogActions"><button type="button" id="cancelNew">CANCELAR</button><button type="submit" class="primary">CRIAR</button></div>
+        </form>
+    </dialog>
+    <dialog id="drawBoardDialog">
+        <form id="drawBoardForm">
+            <h2>Identificar quadro</h2>
+            <label for="drawBoardName">Nome do quadro / setor</label>
+            <input id="drawBoardName" maxlength="60" required autocomplete="off" placeholder="Ex.: QD-01">
+            <p id="drawBoardMessage" class="error" role="status"></p>
+            <div class="dialogActions"><button id="drawBoardCancel" type="button">CANCELAR</button><button id="drawBoardApply" type="submit" class="primary">CRIAR</button></div>
+        </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+</body>
+</html>

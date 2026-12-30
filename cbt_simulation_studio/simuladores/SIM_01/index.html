@@ -6,7 +6,9 @@
     <title>SIM_01</title>
     <link rel="stylesheet" href="style.css">
     <script src="ihm.js" defer></script>
-<script src="browser-model.js"></script><script src="../../../recursos/sim-adapter.js"></script></head>
+<script src="../../../recursos/web-r1/client.js"></script><script>
+if(!new URLSearchParams(location.search).has('session'))document.write('<script src="browser-model.js"><\/script><script src="../../../recursos/sim-adapter.js"><\/script>');
+</script></head>
 <body>
     <header id="simulationControls">
         <h1>SIM_01</h1>

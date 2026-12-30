@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIMULADOR COMPLETO — HMI WEB</title><link rel="stylesheet" href="css/style.css?v=112"><link rel="stylesheet" href="css/visual.css?v=57">
+<link rel="stylesheet" href="css/cadastro32.css"><script src="../../recursos/web-r1/client.js"></script></head><body><header><div><strong>SIMULADOR COMPLETO</strong><span>V5.9 — INTEGRAÇÃO — HMI WEB — CADASTRO DINÂMICO</span></div><aside><span id="clock"></span><small id="address">MODO LOCAL — SEM SERVIDOR</small></aside><!-- Controle visual independente das configurações de simulação. -->
+<label id="densityControl">Fontes
+    <select id="density" aria-label="Tamanho das fontes">
+        <option value="compact">Compacto</option>
+        <option value="normal">Normal</option>
+        <option value="large">Ampliado</option>
+    </select>
+</label>
+</header><div class="combined"><nav id="nav"></nav><div id="globalActions"></div></div><main><section id="overview"><div class="toolbar"><button id="register">REGISTRAR SIMULADOR</button><button class="green" id="runAll">RODAR TODOS</button><button class="amber" id="stopAll">PARAR TODOS</button><span id="summary">ONLINE 0 | RUNNING 0 | FALHAS 0 | FRAMEWORK PRONTO</span></div><div class="metrics" id="metrics"></div><div class="tablewrap"><table><thead><tr><th>SIM</th><th>EQUIPAMENTO</th><th>IP</th><th>PORTA</th><th>COMUNICAÇÃO</th><th>ESTADO</th><th>CPU</th><th>RAM</th><th>VALOR 1</th><th>VALOR 2</th><th>VALOR 3</th><th>FAULT</th><th>AÇÕES</th></tr></thead><tbody id="rows"></tbody></table></div></section><section id="details" hidden><div id="bcPanel" hidden><div class="bc-head"><strong>SIM 01 — BC | IHM DO SIMULADOR INDEPENDENTE</strong><span id="bcNotice">Aguardando BC...</span><button id="bcRun" type="button" class="green">RODAR BC</button><button id="bcStop" type="button" class="amber">PARAR BC</button><button id="toggleConfig" type="button">CONFIGURAR EXECUTÁVEL</button></div><iframe allowfullscreen allow="fullscreen" id="bcFrame" title="IHM do BC" loading="eager"></iframe></div><div id="configBlock"><h2 id="detailTitle"></h2><div class="panel"><label>Nome do equipamento <input id="name" placeholder="MODELO DE SIMULAÇÃO"></label><label>Executável (caminho relativo ao SIM ou caminho completo) <div class="exe-row"><input id="exe" placeholder="BC\BC.exe ou C:\Simuladores\BC\BC.exe"><button id="browseExe" type="button">SELECIONAR EXE...</button><button id="locateExe" type="button">LOCALIZAR EXE</button></div></label><div class="toolbar"><button type="button" id="renameDirect">ALTERAR ID</button><button type="button" id="nodePreset">CONFIGURAR NODE.JS</button></div><label>Argumentos avançados (JSON array) <input id="args" value="[]"></label><label>Porta de telemetria (0 = não configurada) <input type="number" id="port" min="0" max="65535"></label><label><input type="checkbox" id="enabled"> Habilitado para execução</label><div class="toolbar"><button id="save">SALVAR CONFIGURAÇÃO</button><button id="runOne" class="green">RODAR</button><button id="stopOne" class="amber">PARAR</button></div></div></div><section id="studioPanel" hidden>
+    <!-- Importação e visualização dos simuladores genéricos. -->
+    <div class="toolbar">
+        <button id="importStudio">IMPORTAR FRAMEWORK.JSON</button>
+        <strong id="studioStatus">OFFLINE</strong>
+    </div>
+    <iframe allowfullscreen allow="fullscreen" id="studioFrame" title="IHM do simulador" src="about:blank" hidden style="width:100%;height:65vh;border:1px solid #52657b"></iframe>
+    <details><summary>Catálogo de sinais</summary><pre id="studioSignals"></pre></details>
+</section><div id="genericTelemetry"><h3>Contrato esperado de telemetria</h3><pre>{"online":true,"running":true,"cpu":0.0,"ram_mb":0.0,"valores":[0,0,0],"fault":0}</pre><p>O estado e os sinais são fornecidos pelo gerenciador virtual Web.</p></div></section><section id="faults" hidden><h2>AVARIAS</h2><p>Avarias dos modelos ativos serão apresentadas conforme a telemetria.</p><div id="faultRows"></div></section><section id="events" hidden><h2>BANCO DE EVENTOS</h2><div class="toolbar"><button id="export">EXPORTAR CONFIGURAÇÃO JSON</button><button id="import">IMPORTAR CONFIGURAÇÃO JSON</button><input id="upload" type="file" accept=".json" hidden><button id="clear">LIMPAR EVENTOS</button></div><div id="logs"></div><p class="muted">Eventos armazenados localmente no navegador.</p></section><section id="connections" hidden><h2>CONEXÕES ENTRE SIMULADORES</h2><p>Cadastre as relações entre sinais e ative o repasse quando os modelos estiverem online.</p><div class="toolbar"><select id="from"></select><input id="outSignal" placeholder="Saída (ex.: tensao)"><select id="to"></select><input id="inSignal" placeholder="Entrada (ex.: alimentacao)"><button id="addConn">ADICIONAR</button></div><p>Selecione uma saída e depois uma entrada. Arraste os cabeçalhos para organizar os blocos. As conexões são documentais quando o repasse está desativado.</p><div id="linkEngine" style="border:1px solid #486378;padding:10px;margin:10px 0;background:#101d2a"><button id="linkToggle">▶ ATIVAR REPASSE</button> <span>Simuladores locais, sinais numéricos de mesma unidade. Destino em Remoto.</span><div id="linkStatus" role="status" style="padding-top:8px;line-height:1.6">Repasse desativado.</div></div><div id="graphBoard"></div><div id="connList"></div></section></main><footer>Cadastro dinâmico • Layout responsivo</footer><script src="js/app.js?v=57"></script><script src="js/studio.js"></script><script src="js/visual.js?v=122"></script><script src="js/gerenciamento.js?v=122"></script>
+<script src="js/graph.js"></script><script src="js/registry.js?v=132"></script><script src="js/r4.js"></script><script src="js/padrao.js?v=57"></script><script src="js/cadastro32.js?v=57"></script><script src="js/communication41.js"></script><script>
+// Controles adicionais: preservam os controles e o cadastro existentes.
+(()=>{
+    const panel=document.getElementById('linkEngine'),toggle=document.getElementById('linkToggle'),result=document.getElementById('linkStatus');
+    let enabled=false, pending=false;
+    async function call(method='GET',data) {
+        const r=await fetch('/api/link-engine',{method,cache:'no-store',headers:{'X-CBT-Local':'1','Content-Type':'application/json'},...(data?{body:JSON.stringify(data)}:{})});
+        const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j;
+    }
+    function render(d) {
+        enabled=d.enabled;toggle.textContent=enabled?'■ DESATIVAR REPASSE':'▶ ATIVAR REPASSE';toggle.disabled=pending;
+        result.replaceChildren();
+        const heading=document.createElement('strong');heading.textContent=enabled?'REPASSE ATIVO':'REPASSE DESATIVADO';result.append(heading);
+        for(const l of d.links){const line=document.createElement('div');line.textContent='SIM '+l.from+' · '+l.out+' → SIM '+l.to+' · '+l.input+' | '+(l.value==null?'':l.value+' | ')+l.status;result.append(line);}
+    }
+    async function update(){if(panel.closest('[hidden]')||pending)return;try{render(await call());}catch(e){result.textContent=e.message;}}
+    toggle.onclick=async()=>{
+        if(!enabled&&!confirm('Ativar todas as conexões cadastradas? O repasse comandará entradas numéricas dos simuladores locais em modo Remoto.'))return;
+        pending=true;toggle.disabled=true;
+        try{render(await call('POST',{enabled:!enabled}));}catch(e){result.textContent=e.message;}
+        finally{pending=false;toggle.disabled=false;}
+    };
+    setInterval(update,700);update();
+})();
+
+</script></body></html>

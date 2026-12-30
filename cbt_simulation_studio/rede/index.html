@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CBT Network Explorer</title>
+<style>
+/* Interface industrial responsiva. */
+*{box-sizing:border-box}body{margin:0;background:#151c25;color:#e1e8ef;font:15px system-ui}header,main{padding:20px}header{background:#202d3b;border-bottom:2px solid #46a9b5}h1{margin:0;font-size:23px}small{color:#aab9c9}section{background:#202b38;padding:16px;border-radius:8px;margin-bottom:15px}button,input{font:inherit;padding:10px;border:1px solid #526579;border-radius:5px;background:#18222e;color:inherit}button{background:#176879;cursor:pointer}button:disabled{opacity:.5}label{display:inline-block;margin:6px}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #405064;text-align:left}th{color:#8bd7df}.scroll{overflow:auto}.nodes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.node{border:1px solid #4d9e91;border-radius:6px;padding:12px;min-width:140px;text-align:center}.hub{margin:10px auto 24px;text-align:center;border:1px solid #58b8d1;padding:15px;max-width:260px}.muted{color:#b4c2d0}#status{margin:12px 0}button:focus,input:focus{outline:2px solid #8bd7df}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* R6: densidade compacta, sem alterar a lógica de rede. */
+body { font-size: 12px; }
+header { padding: 8px 12px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+h1 { font-size: 16px; } h2 { font-size: 14px; margin: 4px 0 8px; }
+main { padding: 8px 12px; }
+section { padding: 8px; margin-bottom: 8px; border-radius: 5px; }
+label { margin: 3px; display: inline-flex; align-items: center; gap: 4px; }
+button, input, select { font: inherit; padding: 4px 7px; min-height: 27px; }
+input[type=checkbox] { min-height: 0; margin: 0; }
+#net, #gateway { width: 130px; max-width: 100%; }
+#status { margin: 4px 0; } progress { height: 7px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+nav button[aria-selected=true] { background: #35658b; }
+button svg { width: 15px; height: 15px; vertical-align: middle; }
+.toolbar button { display: inline-flex; align-items: center; gap: 5px; }
+td, th { padding: 5px 7px; } p { margin: 5px 0; }
+.node { padding: 6px; min-width: 110px; } .hub { padding: 7px; margin: 5px auto 10px; }
+</style><header><h1>CBT NETWORK EXPLORER <small>V5.8 · JS</small></h1><small>CBT TECNOLOGIA · Inventário de rede virtual</small></header><main>
+<section><label>Sub-rede lógica <input id="net" value="192.168.1.0/24"></label><label>Roteador <input id="gateway" value="192.168.1.1"></label><label><input type="checkbox" id="ports"> Portas virtuais</label><label><input type="checkbox" id="audit"> Registrar portas acessíveis (rede autorizada)</label><label>Modo <select id="mode"><option value="quick">Rápido</option><option value="normal">Normal</option><option value="security">Segurança</option></select></label><label>Paralelismo <input id="workers" type="number" min="4" max="48" value="32" style="width:75px"></label><label>Timeout (ms) <input id="timeout" type="number" min="100" max="2000" value="350" style="width:90px"></label><progress id="progress" max="254" value="0" style="width:100%"></progress><div id="status" role="status">Pronto para explorar sua rede autorizada.</div><div class="toolbar"><button id="scan" title="Explorar rede" aria-label="Explorar rede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button><button id="cancel" disabled title="Interromper" aria-label="Interromper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button><button id="csv" title="Exportar CSV" aria-label="Exportar CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>CSV</button><button id="json" title="Exportar JSON" aria-label="Exportar JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>JSON</button></div></section>
+<nav><button onclick="showTab(0)">INVENTÁRIO</button> <button onclick="showTab(1)">SERVIÇOS</button> <button onclick="showTab(2)">TOPOLOGIA</button> <button onclick="showTab(3)">HISTÓRICO</button> <button onclick="showTab(4)">SNIFFER</button></nav><section><h2>Dispositivos encontrados: <span id="count">0</span></h2><label>Filtrar <input id="filter" placeholder="IP, nome, MAC..."></label><p class="muted">* Equipamento físico confirmado pelo cadastro. Duplo clique para editar.</p><div class="scroll"><table><thead><tr><th>IP</th><th>Hostname</th><th>Tipo</th><th>MAC</th><th>Evidência</th><th>Portas abertas</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>Exposição de serviços</h2><p>Exposição observada não confirma vulnerabilidade. Sem exploração ou tentativa de senha.</p><div id="risks" class="scroll"></div></section><section><h2>Topologia lógica</h2><p class="muted">Agrupamento ilustrativo por rede; não representa conexões físicas verificadas.</p><div class="hub" id="hub"></div><div class="nodes" id="nodes"></div></section><section><h2>Histórico local</h2><div id="history"></div></section><section><h2>Sniffer · tráfego do Switch</h2><p class="muted">Mostra operações encaminhadas pelo gateway CBT e consultas TCP, não pacotes da interface física.</p><div class="toolbar"><button id="clearTraffic" title="Limpar captura" aria-label="Limpar captura">⌫</button><label>Filtro <input id="trafficFilter" placeholder="Porta, origem, operação"></label><span id="trafficStatus"></span></div><div class="scroll"><table><thead><tr><th>Hora</th><th>Protocolo</th><th>Porta</th><th>Origem</th><th>Destino</th><th>Operação / rota</th><th>Estado</th><th>Bytes</th></tr></thead><tbody id="trafficRows"></tbody></table></div></section></main>
+<script src="../../recursos/web-r1/client.js"></script>
+<script>
+// Estado local e renderização segura, sem interpretar nomes como HTML.
+const $ = id => document.getElementById(id);
+let data = [];
+// Abas e configuração de varredura.
+let currentTab=0;
+function showTab(i) {
+    currentTab=i; if(i===4)refreshTraffic();
+    document.querySelectorAll('main > section').forEach((s,j) => s.hidden = j !== 0 && j !== i+1);
+    document.querySelectorAll('nav button').forEach((b,j) => b.setAttribute('aria-selected', String(j === i)));
+}
+$('mode').disabled=true;$('audit').disabled=true;$('audit').checked=false;$('net').disabled=true;$('gateway').disabled=true;
+$('cancel').onclick=()=>fetch('/cancel',{method:'POST'});
+function historyRender(){ $('history').replaceChildren(); for(const h of JSON.parse(localStorage.getItem('cbtHistory')||'[]')) {const b=document.createElement('button');b.textContent=h.date+' — '+h.data.length+' registros';b.onclick=()=>{data=h.data;render();showTab(0);$('status').textContent='Histórico: '+h.date;};$('history').append(b,document.createElement('br'));} }
+
+// Inventário e histórico persistidos no navegador local.
+let labels = JSON.parse(localStorage.getItem('cbtLabels') || '{}');
+// Cadastro persistente por MAC, com IP como alternativa quando indisponível.
+const types = JSON.parse(localStorage.getItem('cbtTypes') || '{}');
+const keyOf = n => (n.mac || n.ip).toLowerCase().replace(/-/g, ':');
+const nameOf = n => labels[keyOf(n)] || labels[n.mac || n.ip] || n.name || 'Não resolvido';
+const typeOf = n => types[keyOf(n)] || 'Desconhecido';
+const physical = n => false;
+function riskRender() {
+    $('risks').replaceChildren();
+    for (const n of data) {
+        for (const f of n.findings || []) {
+            const line = document.createElement('p');
+            line.textContent = `${n.ip}:${f.port} | ${f.level} | ${f.detail} — ${f.advice}`;
+            line.style.color = f.level === 'Alta' ? '#ffad91' : '#d1dce8';
+            $('risks').append(line);
+        }
+    }
+    for(const n of data){if(n.mac && data.some(x=>x.ip!==n.ip && x.mac===n.mac)){const p=document.createElement('p');p.textContent='MAC repetido: '+n.ip+' — '+n.mac+' (verificar cache ARP)';$('risks').append(p);}}
+    if (!$('risks').children.length) $('risks').textContent = 'Sem achados registrados. Ative a avaliação de segurança.';
+}
+
+function render() {
+    $('count').textContent = data.length;
+    riskRender();
+    $('rows').replaceChildren(); $('nodes').replaceChildren();
+    $('hub').textContent = 'Roteador virtual: ' + $('gateway').value;
+    const term = $('filter').value.toLowerCase();
+    for (const n of data.filter(n => (JSON.stringify(n)+nameOf(n)+typeOf(n)).toLowerCase().includes(term))) {
+        const tr = document.createElement('tr');
+        for (const v of [n.ip+(physical(n)?' *':''),nameOf(n),typeOf(n),n.mac || 'Não disponível',n.evidence,n.ports.join(', ') || '—']) {
+            const td = document.createElement('td'); td.textContent = v; tr.append(td);
+        }
+        // Duplo clique permite identificar manualmente o equipamento.
+        tr.title = 'Duplo clique para cadastrar nome';
+        tr.ondblclick = () => {
+            const key = keyOf(n);
+            const value = prompt('Nome personalizado', nameOf(n)==='Não resolvido'?'':nameOf(n));
+            if (value !== null) {
+                labels[key] = value;
+                const choices = ['Desconhecido','Computador','Servidor','Roteador','Celular','Câmera','IoT','Outro físico','Virtual'];
+                const selection = prompt('Tipo confirmado: '+choices.map((v,i)=>i+'='+v).join(' | '), String(choices.indexOf(typeOf(n))));
+                if (selection !== null && /^\d$/.test(selection) && choices[Number(selection)]) {
+                    types[key] = choices[Number(selection)];
+                    localStorage.setItem('cbtTypes', JSON.stringify(types));
+                }
+                localStorage.setItem('cbtLabels', JSON.stringify(labels));
+                render();
+            }
+        };
+        $('rows').append(tr);
+        const node = document.createElement('div'); node.className = 'node';
+        node.textContent = nameOf(n) + ' · ' + n.ip + (physical(n)?' *':''); $('nodes').append(node);
+    }
+}
+// Consultar inventário da rede virtual.
+$('scan').onclick = async () => {
+    $('scan').disabled = true; $('cancel').disabled=false;
+    const started=Date.now();
+    const timer=setInterval(async()=>{try{const p=await (await fetch('/progress')).json();$('progress').max=Math.max(1,p.total);$('progress').value=p.done;data=p.nodes||[];render();$('status').textContent=`${p.phase}: ${p.done}/${p.total} — ${Math.round((Date.now()-started)/1000)} s`;}catch(e){}},700); $('status').textContent = 'Consultando inventário virtual…';
+    try {
+        const response = await fetch('/scan?' + new URLSearchParams({net:$('net').value,workers:$('workers').value,timeout:$('timeout').value,ports:$('ports').checked?'1':'0',audit:$('audit').checked?'1':'0'}),{method:'POST'});
+        if (!response.ok) throw new Error(await response.text());
+        data = await response.json(); const h=JSON.parse(localStorage.getItem('cbtHistory')||'[]');h.unshift({date:new Date().toISOString(),data});localStorage.setItem('cbtHistory',JSON.stringify(h.slice(0,20)));historyRender(); localStorage.setItem('cbtLastScan',JSON.stringify({date:new Date().toISOString(),data})); render(); $('status').textContent = 'Concluído em ' + new Date().toLocaleTimeString() + '. Inventário virtual, sem varredura física.';
+    } catch (e) { $('status').textContent = 'Erro: ' + e.message; }
+    finally { clearInterval(timer); $('scan').disabled = false; $('cancel').disabled=true; }
+};
+$('filter').oninput = render; $('gateway').oninput = render;
+// Exportação local; protege células CSV contra interpretação como fórmula.
+function download(name,content,type) {
+    const url = URL.createObjectURL(new Blob([content],{type})); const a = document.createElement('a'); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('json').onclick = () => download('rede.json',JSON.stringify(data.map(n=>({...n,custom_name:nameOf(n),device_type:typeOf(n),physical_confirmed:physical(n)})),null,2),'application/json');
+$('csv').onclick = () => {
+    const cell = v => '"' + String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""') + '"';
+    download('rede.csv','\ufeffIP;Hostname;Tipo;Fisico confirmado;MAC;Evidencia;Portas\r\n'+data.map(n=>[n.ip,nameOf(n),typeOf(n),physical(n)?"Sim":"Não confirmado",n.mac,n.evidence,n.ports.join(',')].map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+};
+// Recupera a última observação, sem confundi-la com estado atual.
+try {
+    const last = JSON.parse(localStorage.getItem('cbtLastScan') || 'null');
+    if (last) { data = last.data; $('status').textContent = 'Histórico: ' + last.date; }
+} catch (_) { /* Histórico indisponível. */ }
+render(); historyRender(); showTab(0);
+
+// A captura usa exclusivamente os eventos reais registrados pelo Switch.
+let trafficBusy=false;
+async function refreshTraffic(){
+    if(currentTab!==4||trafficBusy)return;trafficBusy=true;
+    try{
+        const r=await fetch('/traffic',{cache:'no-store'});if(!r.ok)throw Error('Inicie o Switch');
+        const d=await r.json(),term=$('trafficFilter').value.toLowerCase();$('trafficStatus').textContent=d.count+' registros';
+        $('trafficRows').replaceChildren();
+        for(const e of d.events.slice().reverse().filter(e=>JSON.stringify(e).toLowerCase().includes(term))){
+            const tr=document.createElement('tr');
+            for(const v of [new Date(e.time).toLocaleTimeString(),e.protocol,e.port,e.source,e.destination,e.method+' '+e.path,e.kind+' · '+e.status,e.bytes]){const td=document.createElement('td');td.textContent=v;tr.append(td);}
+            $('trafficRows').append(tr);
+        }
+    }catch(e){$('trafficStatus').textContent=e.message;$('trafficRows').replaceChildren();}
+    finally{trafficBusy=false;}
+}
+$('clearTraffic').onclick=async()=>{await fetch('/clear',{method:'POST'});refreshTraffic();};
+$('trafficFilter').oninput=refreshTraffic;setInterval(refreshTraffic,2000);
+</script></html>
