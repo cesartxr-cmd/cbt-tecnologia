@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CBT Simulation Studio V6.0 R5 — Projeto Visual</title>
+    <style>
+        *{box-sizing:border-box}body{margin:0;background:#101b27;color:#e7eff7;font:15px/1.6 Arial,sans-serif}
+        header{background:#192e41;border-bottom:1px solid #3f5b70;padding:24px max(20px,calc((100vw - 1000px)/2))}
+        main{max-width:1020px;margin:auto;padding:20px}h1{font-size:26px;margin:0}h2{font-size:20px;color:#a8d5f5;margin-top:28px}h3{font-size:16px}
+        table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #3a5065;padding:9px;text-align:left;vertical-align:top}th{background:#1e364b}
+        a{color:#91c9f4}code{background:#25394b;color:#c3e3f9;border-radius:3px;padding:1px 4px}.note{border-left:4px solid #e5b06a;background:#233242;padding:12px 16px}small{color:#abc0d0}
+    </style>
+</head>
+<body>
+<header><small>CBT TECNOLOGIA · V6.0 R5 experimental</small><h1>Projeto visual de simuladores</h1><p><a href="http://127.0.0.1:8760/guia.html#studio" target="_blank" rel="noopener">Novidades V7.0 R1: JSON, osciloscópios e repasse.</a></p><p>Construção da IHM e do modelo a partir de uma biblioteca de equipamentos.</p></header>
+<main>
+    <h2>1. Instalação e abertura</h2>
+    <ol>
+        <li>Extraia o pacote em uma pasta nova, por exemplo <code>C:\Projetos\cbt_simulation_v6</code>. Não sobrescreva a versão congelada.</li>
+        <li>Copie o Node portátil (22.13 ou superior) para <code>recursos\Node\node.exe</code>, ou use o Node previamente disponível no PATH.</li>
+        <li>Execute <code>INICIAR.bat</code>, selecione Projeto no portal e clique no ícone ▶ para iniciar o módulo, se estiver offline.</li>
+        <li>Escolha SIM 01, SIM 02, SIM_03_Circuito, SIM_04_Motor_CC ou SIM_05_Bomba, ou use NOVO PROJETO. Para alterar SIM 01/02 instalados, pare o respectivo processo na aba Integração antes de salvar.</li>
+    </ol>
+    <h2>2. Editor visual</h2>
+    <ol>
+        <li>Arraste um componente da biblioteca para a grade. Alternativamente, clique no componente para inserir no centro da vista.</li>
+        <li>Selecione o símbolo para editar o rótulo, rotação, escala, posição e parâmetros físicos no painel Propriedades.</li>
+        <li>Clique em uma porta colorida e depois na porta de destino compatível. A ferramenta Conectar facilita o processo. Clique em uma conexão e use Excluir para removê-la.</li>
+        <li>Arraste os símbolos para reposicioná-los. As conexões acompanham os terminais. Ctrl+clique seleciona vários objetos; arraste o grupo, alinhe, copie ou cole.</li>
+        <li>Use a roda do mouse para zoom, o deslocamento (✥) ou Alt+arrastar para navegar, Ajustar (⊡) para enquadrar. Redimensione os painéis arrastando os separadores. Oculte os painéis pelos ícones e use ⛶ para tela cheia.</li>
+        <li>Use SALVAR (ou Ctrl+S) para gerar os arquivos. Alterações também disparam salvamento automático. Caso o módulo seja fechado durante a gravação, o navegador tenta preservar um rascunho local.</li>
+    </ol>
+    <table><tr><th>Porta</th><th>Tipo</th><th>Regra</th></tr>
+        <tr><td style="color:#e5a65c">Laranja</td><td>Elétrica CC</td><td>Terminais bidirecionais; circuito deve fechar o retorno à fonte. Barramentos unem seus terminais.</td></tr>
+        <tr><td style="color:#d39cf5">Roxa</td><td>Eixo</td><td>Um motor transmite rotação a uma bomba e recebe o torque resistente. Uma ligação por terminal.</td></tr>
+        <tr><td style="color:#48b6eb">Azul</td><td>Hidráulica</td><td>Conecte saída a entrada; uma ligação por terminal. O núcleo inicial exige laço de recirculação com um tanque e uma bomba.</td></tr>
+        <tr><td style="color:#8dd4ac">Verde</td><td>Medição</td><td>Saída de medição para um indicador. Não transporta energia física.</td></tr>
+    </table>
+    <h2>3. Modelo físico da biblioteca</h2>
+    <table><tr><th>Componente</th><th>Modelo implementado e limites</th></tr>
+        <tr><td>Bateria / Gerador CC</td><td>Fonte equivalente de Thévenin: tensão em vazio e resistência interna. Sem SOC, dinâmica química, campo ou sincronismo.</td></tr>
+        <tr><td>Disjuntor</td><td>Contato com 5 mΩ quando fechado e circuito aberto quando desligado; disparo instantâneo ao superar a corrente ajustada. Não reproduz curvas térmicas reais.</td></tr>
+        <tr><td>Resistor / lâmpada</td><td>I = ΔV/R e P = ΔV·I; para a lâmpada R = Vnom²/Pnom. Temperatura e inrush não são modelados.</td></tr>
+        <tr><td>Motor CC</td><td>I = (V − kω)/R; T = kI; J·dω/dt = T − Bω − T<sub>carga</sub>. Rotação unidirecional; corrente quase-estática, sem indutância. Euler com subpasso máximo de 5 ms para o eixo.</td></tr>
+        <tr><td>Bomba</td><td>Δp = p₀(ω/ωnom)² − KQ². Vazão do laço Q = √(p₀(ω/ωnom)² / (K + perdas)). Torque hidráulico = Δp·Q/(ηω) quando há rotação. Sem cavitação, golpe de aríete ou transientes de pressão.</td></tr>
+        <tr><td>Tubulação / válvula</td><td>Δp = KQ². Coeficiente da válvula aumenta com 1/abertura²; abertura zero bloqueia o fluxo.</td></tr>
+        <tr><td>Tanque</td><td>Reservatório atmosférico de referência em circuito fechado; sem balanço de nível.</td></tr>
+        <tr><td>Indicador</td><td>Exibe a grandeza associada à porta de medição da fonte de sinal.</td></tr>
+    </table>
+    <p>A rede elétrica resolve tensões nodais e correntes por condutâncias. A pressão e vazão hidráulicas são quase-estáticas; o motor possui dinâmica de rotação. O acoplamento motor–bomba é recalculado a cada subpasso. Os parâmetros iniciais são demonstrativos, não dados de placa.</p>
+    <h2>4. Testes e operação</h2>
+    <p>Selecione TESTES. A prévia usa o mesmo núcleo JavaScript padrão publicado, sem iniciar um servidor para o simulador. O relógio inicia automaticamente ao entrar em TESTES ou iniciar o processo publicado. Energizar ou desenergizar um componente não interrompe o relógio global. O motor acelera e desacelera segundo a inércia e a carga, e a bomba acompanha o eixo mecânico. Após RESET, a primeira manobra válida retoma a execução; uma PAUSA explícita exige ▶ para retomar. No IPMS, escolha REMOTO para controlar o relógio e os equipamentos. A rotação visual dos marcadores é ilustrativa (escala 1:30) e acompanha apenas o tempo simulado confirmado; o valor numérico em rpm é o resultado físico. Clique com o botão direito no equipamento e selecione explicitamente a operação no menu contextual. O botão esquerdo não aciona equipamentos. O menu permanece aberto enquanto a simulação é atualizada. Os botões − e + reduzem e ampliam a vista; arraste com o botão esquerdo para deslocá-la. Os sinais permanecem como leituras; a lista de tendências permite acompanhar as variáveis durante o ensaio. Os estados operacionais não alteram os parâmetros iniciais do desenho.</p>
+    <p>O SIM 03 demonstra a potência da lâmpada. O SIM 04 mostra a partida e desaceleração do motor. O SIM 05 apresenta rotação, pressão, vazão e torque de carga da bomba, com manobra da válvula. Vermelho representa o componente ativo; verde, inativo. Os fios conservam a cor do domínio.</p>
+    <h2>5. Simbologia técnica</h2>
+    <p>Os símbolos são desenhos SVG próprios para treinamento, próximos das convenções normativas, e usam os mesmos terminais em Projeto Visual, Testes e IHM publicada. A cor vermelha/verde e os indicadores de giro são convenções operacionais CBT, não qualificadores dos símbolos normativos.</p>
+    <table><tr><th>Família</th><th>Representação adotada</th></tr>
+    <tr><td>Elétrica</td><td>IEC 60617: disjuntor com contato móvel e cruz no contato fixo; fonte por placas e polaridade; resistor retangular; máquinas com letras G/M e indicação CC; barramento cheio, junções marcadas.</td></tr>
+    <tr><td>Distribuição BC</td><td>Quadro como bloco com barramento; conversor CC/CA como bloco com indicação das duas naturezas da corrente; CPI como bloco de função de isolamento. Em Propriedades, selecione Quadro ou Conversor. Estes blocos são simplificações unifilares CBT, não esquemas internos de equipamentos.</td></tr>
+    <tr><td>Fluidos e processo</td><td>ISO 1219-1 / ISO 14617-2 / ISO 10628-2: restrição ajustável, linhas contínuas de fluido, reservatório aberto e bomba centrífuga com corpo circular e saída tangencial (adaptada aos terminais existentes).</td></tr>
+    <tr><td>Instrumentação</td><td>Indicador circular com letra da grandeza e leitura numérica; ligação de medição tracejada e vínculo mecânico traço-ponto. Linhas cruzadas sem uma junção explícita não formam conexão.</td></tr></table>
+    <p>Referências normativas: <a href="https://tc3.iec.ch/standard-as-database/">IEC 60617</a>, <a href="https://www.iso.org/standard/60184.html">ISO 1219-1</a>, <a href="https://committee.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/08/33/83364.html">ISO 14617-2:2025</a> e <a href="https://www.iso.org/standard/51841.html">ISO 10628-2</a>. Consultar os catálogos ABNT/IEC/ISO para aplicação normativa específica. A norma ABNT NBR 5444 histórica era voltada a instalações prediais e foi cancelada; não é usada como base de certificação destes simuladores. Não se declara conformidade integral ou homologação de símbolos: medidas e interfaces foram adaptadas ao simulador, sem acesso à íntegra das bases normativas pagas.</p>
+    <h2>6. Código e arquivos</h2>
+    <table><tr><th>Arquivo</th><th>Finalidade</th></tr>
+        <tr><td><code>projeto.json</code></td><td>Fonte visual; equipamentos, posições, parâmetros, conexões.</td></tr>
+        <tr><td><code>model.js</code>, <code>engine.js</code>, <code>library.js</code></td><td>Definição JavaScript do projeto e motor físico reutilizável.</td></tr>
+        <tr><td><code>index.html</code>, <code>ihm.js</code>, <code>style.css</code></td><td>IHM gerada com os símbolos e comandos.</td></tr>
+        <tr><td><code>signals.json</code></td><td>Catálogo automático de sinais escalares, unidades e acesso R/RW.</td></tr>
+        <tr><td><code>custom.js</code></td><td>Extensão opcional executada no runtime Node após passo do modelo (recebe dt, projeto e cópia dos sinais). Não é sobrescrita pelo editor.</td></tr>
+        <tr><td><code>runtime.js</code>, <code>server.js</code>, <code>communication.js</code></td><td>Relógio, controle, HTTP e TCP do padrão modular preservado.</td></tr>
+    </table>
+    <p>Na aba CÓDIGO, os arquivos gerados ficam em leitura; as extensões e configurações podem ser editadas. Para desenvolver a biblioteca, altere os módulos do Studio em <code>visual/library.js</code>, <code>visual/engine.js</code> e <code>visual/draw.js</code> numa cópia de desenvolvimento; salve/regere os projetos após a evolução. Os simuladores legados continuam com código editável; não existe conversão automática de JavaScript arbitrário para um projeto visual.</p>
+    <h2>7. Publicação</h2>
+    <p>Escolha uma porta HTTP disponível e gere o ZIP. O arquivo é salvo em <code>ambiente/modulos/Ferramentas/publicados</code> e pode ser baixado pela interface. Extraia o pacote, copie node.exe para a pasta do simulador, inicie individualmente ou registre o manifesto <code>framework.json</code> na Integração/Runtime, conforme o fluxo existente. Para TCP, configure <code>communication.json</code> ou o gerenciador de comunicação, com porta distinta do HTTP. Os testes no editor não modificam o Switch nem o IPMS.</p>
+    <h2>8. Limites e próximas evoluções</h2>
+    <div class="note">Esta é uma primeira versão operacional experimental. Suporta redes CC lineares e um circuito hidráulico simples por bomba, com motor CC unidirecional. Não contém solver CA trifásico, motor CA, controle PID ou lógica programável, redes hidráulicas ramificadas, conversão automática dos legados, edição manual de trajetos de fio ou validação de segurança de instalações reais. Limite de 80 objetos e 320 conexões por projeto; modelos grandes precisam de avaliação de desempenho. O código visual gerado é específico do formato cbt.visual/1.</div>
+    <p>Uso previsto: treinamento, desenvolvimento e ensaio de software. Não é destinado a controlar equipamentos reais ou dimensionar proteções.</p>
+<h2>SIM 01 e SIM 02 — modelos de referência</h2>
+    <ul><li>SIM 01: BC com DG1, DG2, DGE, quinze disjuntores, CPI1/CPI2; o grafo de energia e o intertravamento são calculados das ligações visuais. O modelo é lógico, não um fluxo de carga CA. Passo de 1 ms, ritmo inicial 5×.</li>
+    <li>SIM 02: bateria ideal, disjuntor, motor CC de fluxo constante. Corrente e rotação dependem das equações L·di/dt = V − R·i − K·ω e J·dω/dt = K·i − B·ω − T. Passo de 0,5 ms, ritmo inicial 2×. Abertura ideal zera corrente, mas a rotação decai pela inércia. Proteção retida até reiniciar.</li>
+    <li>As bibliotecas dos perfis são distintas para manter os modelos originais. O SIM 02 admite um motor, uma bateria e um disjuntor; os projetos genéricos usam o motor multifísico da biblioteca geral.</li>
+    <li>Na IHM publicada, clique com o botão direito no gerador, disjuntor, CPI, motor ou fonte para abrir as ações permitidas. Use Ritmo e histórico para ajustar a velocidade da simulação ou exportar CSV. Os registros SQLite do BC e suas APIs de sessões, reprodução e consulta permanecem; as telas legadas de consulta/replay não fazem parte da nova IHM.</li></ul>
+    <p>Relógio e animações respeitam a pausa. A indicação gráfica de rotação é desacelerada para leitura visual, sem alterar RPM nem passo físico.</p></main><section><h2>Identificação de quadros</h2><p>Clique em <strong>QUADRO</strong> na barra de ferramentas, arraste o mouse para delimitar a área e dê um nome. É possível traçar um quadro vazio e arrastar componentes para dentro dele; o centro dos símbolos determina a associação. Clique no título ou na linha tracejada para editar o nome, posição e dimensões ou excluir somente o quadro. Para corrigir a associação individualmente, use <strong>Quadro / setor</strong> nas propriedades de cada objeto. Quadros traçados não podem se sobrepor. Sem um contorno traçado, equipamentos com o mesmo nome de quadro recebem um contorno automático. Durante a simulação, o menu do botão direito informa o quadro associado. Trata-se de informação gráfica independente das conexões e da física.</p></section>
+<section><h2>Reserva e interface externa</h2><p>Na biblioteca BC, use Saída de reserva para uma terminação aberta e Interface elétrica externa para um ponto de ligação com sistema ainda não modelado. A indicação EXT é uma convenção funcional da IHM, não uma fonte. Ambos usam o mesmo tipo físico de carga BC, sem potência por padrão, e podem ser alterados em Simbologia nas propriedades.</p></section>
+</body></html>
