@@ -1,0 +1,11 @@
+{
+  "schema": "cbt.app/1",
+  "id": "cbt_unifilar",
+  "nome": "CBT Unifilar",
+  "versao": "3.6",
+  "entrada": "index.html",
+  "icone": "⎍",
+  "descricao": "Diagramas elétricos e relação de materiais.",
+  "categoria": "Engenharia",
+  "ordem": 60
+}
