@@ -1,0 +1,59 @@
+/* Menu contextual da IHM — separado do SVG e de seu relógio de atualização. */
+.cbt-object-menu {
+    position: fixed;
+    z-index: 10000;
+    width: max-content;
+    min-width: min(200px, calc(100vw - 12px));
+    max-width: min(290px, calc(100vw - 12px));
+    max-height: calc(100vh - 12px);
+    overflow: auto;
+    padding: 5px;
+    color: #e7eef6;
+    background: #1b2c3a;
+    border: 1px solid #5c7485;
+    border-radius: 5px;
+    box-shadow: 0 6px 22px #0009;
+    font: 12px/1.45 Arial, sans-serif;
+}
+.cbt-object-menu[hidden], .cbt-object-menu [hidden] { display: none !important; }
+.cbt-menu-title { padding: 5px 8px; font-weight: bold; color: #dbeafa; }
+.cbt-menu-readings { padding: 3px 8px 7px; color: #9fc4dc; font-size: 11px; overflow-wrap: anywhere; }
+.cbt-menu-actions:not([hidden]) { border-top: 1px solid #344e60; padding-top: 4px; }
+.cbt-object-menu button {
+    display: block;
+    width: 100%;
+    padding: 6px 8px;
+    margin: 1px 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    text-align: left;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: normal;
+    cursor: pointer;
+}
+.cbt-object-menu button:not(:disabled):hover,
+.cbt-object-menu button:not(:disabled):focus-visible {
+    background: #31556c;
+    border-color: #698da6;
+    outline: none;
+}
+.cbt-object-menu button:disabled { opacity: .38; cursor: default; }
+.cbt-menu-note { padding: 5px 8px; color: #e9c28f; font-size: 11px; }
+.cbt-menu-form { padding: 4px 7px; }
+.cbt-menu-form label { display:block; }
+.cbt-menu-form input {
+    width: 100%;
+    margin: 5px 0;
+    padding: 6px;
+    background: #10202e;
+    border: 1px solid #65859b;
+    border-radius: 3px;
+    color: #e7eef6;
+    font: inherit;
+}
+.cbt-menu-form small { display:block; color:#a3bed2; font-size:11px; }
+.cbt-menu-form > div { display:flex; gap:5px; margin-top:5px; }
+.cbt-menu-form > div button { text-align:center; border-color:#486378; }
+.cbt-menu-form > div button[type="submit"] { background:#2b5872; }

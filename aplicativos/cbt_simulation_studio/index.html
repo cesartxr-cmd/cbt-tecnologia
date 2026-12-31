@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CBT Simulation Studio Web V1.0 R1</title>
+<style>
+/* Interface compacta: uma navegacao e uma area de trabalho. */
+*{box-sizing:border-box}body{margin:0;background:#101b27;color:#e5edf5;font:12px Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}header,nav,.toolbar{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#192c3e;border-bottom:1px solid #34495b;flex-wrap:wrap}header strong{font-size:15px}header small{color:#a8bdce}.spacer{flex:1}button,select{font:inherit;color:inherit;background:#253e53;border:1px solid #486378;border-radius:4px;padding:7px 11px;cursor:pointer}button:hover{background:#345773}button.active{background:#35658b;border-color:#8ab6d7}button:disabled{opacity:.45;cursor:default}main{flex:1;min-height:0;display:flex;flex-direction:column}iframe{flex:1;min-height:0;border:0;width:100%;background:#101b27}#welcome{padding:clamp(16px,4vw,48px);overflow:auto}h1{font-size:22px;margin:0 0 12px}p{line-height:1.6;color:#b8cbd9}#status{font-weight:bold;color:#f1c575}#status.online{color:#76d9a8}#log{white-space:pre-wrap;overflow:auto;max-height:35vh;background:#0b1520;padding:12px;margin:0} [hidden]{display:none!important}#message{color:#f1c575}body.full header,body.full nav{display:none}a{color:#9bc9f0}
+</style></head>
+<body>
+<header><strong>CBT TECNOLOGIA</strong><small>Simulation Studio Web V1.0 R1</small><span class="spacer"></span><a href="../../gateway-local.html" title="Consulta TCP real opcional (somente local)">TCP local</a><a href="../../index.html" title="Voltar ao portal CBT">⌂</a><button id="shutdown" title="Encerrar ambiente" aria-label="Encerrar ambiente">⏻</button></header>
+<nav id="nav" aria-label="Modulos"></nav>
+<div class="toolbar"><strong id="module"></strong><span id="status"></span><span class="spacer"></span><button id="start" title="Iniciar" aria-label="Iniciar">▶</button><button id="stop" title="Parar" aria-label="Parar">■</button><button id="diagnostic" title="Diagnóstico" aria-label="Diagnóstico">≡</button><button id="popout" title="Abrir módulo em outra aba" aria-label="Abrir módulo em outra aba">↗</button><button id="full" title="Tela cheia" aria-label="Tela cheia">⛶</button></div>
+<main><section id="welcome"><h1 id="heading">Ambiente de engenharia de simulação</h1><p id="message">Integração aguardando.</p><p>Selecione um módulo na barra superior. O módulo é executado dentro do navegador. Os simuladores são iniciados sob demanda.</p></section><pre id="log" hidden></pre><iframe allowfullscreen allow="fullscreen" id="view" title="Área de trabalho" hidden></iframe></main>
+
+<script>window.CBT_SIMULATION_KIND="studio";</script>
+<script src="dados.js"></script><script src="modelo1.js"></script><script src="modelo2.js"></script>
+<script src="recursos/web-r1/library.js"></script><script src="recursos/web-r1/profiles.js"></script><script src="recursos/web-r1/engine.js"></script>
+<script src="recursos/web-r1/visual-runtime.js"></script><script src="recursos/web-r1/profile-runtime.js"></script>
+<script src="recursos/web-r1/backend.js"></script><script src="recursos/web-r1/portal.js"></script></body></html>

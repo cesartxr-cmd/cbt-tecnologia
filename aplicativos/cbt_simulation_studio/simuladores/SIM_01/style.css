@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #101b27; color: #e7eef6; font: 13px Arial, sans-serif; height: 100dvh; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px; background: #1b2d3e; border-bottom: 1px solid #344c60; }
+h1 { margin: 0; font-size: 15px; }
+button { background: #274257; color: inherit; border: 1px solid #486378; border-radius: 4px; font: inherit; padding: 6px 10px; cursor: pointer; }
+button:hover { background: #355d7b; }
+button[aria-pressed="true"] { background:#226d53; border-color:#5dc3a1; }
+#diagramFrame { position:relative; flex:1; min-height:0; overflow:hidden; }
+#diagram { width:100%; height:100%; display:block; touch-action:none; }
+.cbt-zoom { position:absolute; top:8px; right:8px; display:flex; align-items:center; gap:3px; padding:3px; background:#172a39e8; border:1px solid #496276; border-radius:5px; }
+.cbt-zoom button { width:31px; height:29px; padding:0; font-size:18px; line-height:1; }
+.cbt-zoom button:disabled { opacity:.35; cursor:default; }
+.cbt-zoom span { min-width:39px; text-align:center; font-size:11px; font-variant-numeric:tabular-nums; color:#abc8da; }
+#diagram.cbt-panning, #diagram.cbt-panning .object { cursor:grabbing; }
+.object { cursor: pointer; }
+.object-label, .value-label { fill: #e2ebf4; stroke: none; font: 11px Arial,sans-serif; text-anchor: middle; pointer-events: none; paint-order: stroke; }
+.value-label { font-size: 10px; fill: #9fc4dc; }
+.glyph { fill: currentColor; stroke: none; font: bold 17px Arial,sans-serif; text-anchor: middle; }
+footer { padding: 7px 12px; color: #9dc0d6; border-top: 1px solid #344c60; }
+#message { color: #f2bf80; }
+
+#profilePanel { padding:6px 12px; border-top:1px solid #344c60; max-height:30vh; overflow:auto; }
+#profilePanel summary { cursor:pointer; color:#b6cfe1; }
+#profileMetrics { padding:8px 0; font-variant-numeric:tabular-nums; }
+#profileInputs { display:flex; flex-wrap:wrap; gap:5px; padding-bottom:6px; }
+#profilePanel a { color:#80c7ed; }
+
+/* Menu contextual da IHM — separado do SVG e de seu relógio de atualização. */
+.cbt-object-menu {
+    position: fixed;
+    z-index: 10000;
+    width: max-content;
+    min-width: min(200px, calc(100vw - 12px));
+    max-width: min(290px, calc(100vw - 12px));
+    max-height: calc(100vh - 12px);
+    overflow: auto;
+    padding: 5px;
+    color: #e7eef6;
+    background: #1b2c3a;
+    border: 1px solid #5c7485;
+    border-radius: 5px;
+    box-shadow: 0 6px 22px #0009;
+    font: 12px/1.45 Arial, sans-serif;
+}
+.cbt-object-menu[hidden], .cbt-object-menu [hidden] { display: none !important; }
+.cbt-menu-title { padding: 5px 8px; font-weight: bold; color: #dbeafa; }
+.cbt-menu-readings { padding: 3px 8px 7px; color: #9fc4dc; font-size: 11px; overflow-wrap: anywhere; }
+.cbt-menu-actions:not([hidden]) { border-top: 1px solid #344e60; padding-top: 4px; }
+.cbt-object-menu button {
+    display: block;
+    width: 100%;
+    padding: 6px 8px;
+    margin: 1px 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    text-align: left;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: normal;
+    cursor: pointer;
+}
+.cbt-object-menu button:not(:disabled):hover,
+.cbt-object-menu button:not(:disabled):focus-visible {
+    background: #31556c;
+    border-color: #698da6;
+    outline: none;
+}
+.cbt-object-menu button:disabled { opacity: .38; cursor: default; }
+.cbt-menu-note { padding: 5px 8px; color: #e9c28f; font-size: 11px; }
+.cbt-menu-form { padding: 4px 7px; }
+.cbt-menu-form label { display:block; }
+.cbt-menu-form input {
+    width: 100%;
+    margin: 5px 0;
+    padding: 6px;
+    background: #10202e;
+    border: 1px solid #65859b;
+    border-radius: 3px;
+    color: #e7eef6;
+    font: inherit;
+}
+.cbt-menu-form small { display:block; color:#a3bed2; font-size:11px; }
+.cbt-menu-form > div { display:flex; gap:5px; margin-top:5px; }
+.cbt-menu-form > div button { text-align:center; border-color:#486378; }
+.cbt-menu-form > div button[type="submit"] { background:#2b5872; }

@@ -1,0 +1,105 @@
+/* V12.1: densidade visual independente do backend e das IHMs externas. */
+:root { --density: .88; }
+:root[data-density="normal"] { --density: 1; }
+:root[data-density="large"] { --density: 1.15; }
+body { font-size: calc(13px * var(--density)); }
+header { padding: 5px 12px; flex-wrap: wrap; }
+header strong { font-size: calc(23px * var(--density)); }
+header span { margin-left: 10px; }
+header small { margin-top: 2px; }
+nav { padding: 4px 10px; gap: 4px; }
+button { font-size: calc(12px * var(--density)); padding: 5px 8px; }
+main { padding: 6px 10px; min-height: 0; }
+.toolbar { margin-bottom: 6px; gap: 5px; }
+.toolbar #summary { font-size: calc(14px * var(--density)); }
+.metric { padding: 7px 4px; }
+.metric small { font-size: calc(11px * var(--density)); margin-bottom: 5px; }
+.metric b { font-size: calc(14px * var(--density)); }
+th, td { font-size: calc(13px * var(--density)); padding: 4px 6px; }
+td { height: calc(36px * var(--density)); }
+.actions button { font-size: calc(11px * var(--density)); padding: 2px 5px; }
+table { min-width: 950px; }
+h2 { font-size: calc(18px * var(--density)); }
+h3, .bc-head strong { font-size: calc(15px * var(--density)); }
+.bc-head button { font-size: calc(12px * var(--density)); }
+.panel { padding: 10px; }
+.panel label { margin-bottom: 8px; }
+.panel input:not([type=checkbox]), input, select { font: inherit; padding: 5px; }
+pre { font-size: inherit; }
+#densityControl { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+#bcPanel { height: calc(100dvh - 105px); }
+#bcPanel.configuring { height: auto; }
+#studioFrame { height: 72dvh !important; }
+@media (max-width: 1100px) {
+    .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    header span { display: block; margin: 3px 0; }
+}
+@media (max-width: 650px) {
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .exe-row { flex-wrap: wrap; }
+    #bcPanel { height: 70dvh; }
+    #bcPanel.configuring { height: auto; }
+}
+/* V12.2: evita que a tabela amplie a largura da janela. */
+main, section, .tablewrap { min-width: 0; max-width: 100%; }
+.tablewrap { overflow-x: auto; }
+#overview table { width: 100%; min-width: 780px; }
+#overview td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+#overview .actions { white-space: normal; }
+#overview .actions button { margin: 1px; }
+
+/* Barra compacta, com rolagem horizontal quando necessário. */
+.combined{display:flex;align-items:center;overflow-x:auto;gap:5px}.combined nav{flex:0 0 auto;white-space:nowrap}.combined #globalActions{display:flex;gap:4px;white-space:nowrap}.actions button{font-size:15px!important;min-width:28px}body{font-size:12px!important}
+
+/* Painel comum: reserva espaço real para a IHM. */
+#bcPanel{height: max(480px, calc(100dvh - 110px));min-height:480px} #bcPanel:fullscreen{height:100dvh;min-height:0} #bcFrame{flex:1 1 0;min-height:0} #bcPanel .bc-head{flex-wrap:wrap;flex-shrink:0} [hidden]{display:none!important}
+
+/* V3.5: a mesma geometria para todos os modelos, sem depender do iframe. */
+#bcPanel, #details, #bcFrame { min-width: 0; max-width: 100%; }
+#bcPanel .bc-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px 520px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 4px;
+    overflow: hidden;
+}
+#bcPanel .bc-head > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bcPanel .cbt-head-process, #bcPanel .cbt-head-actions {
+    display: flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; min-width: 0;
+}
+#bcPanel .bc-head span { margin: 0; font-size: 12px; }
+#bcPanel .cbt-head-process > span { flex: 1; text-align: right; }
+#bcPanel .cbt-head-actions button[data-cmd^="mode/"][aria-pressed="true"] {
+    background:#16784e; border-color:#43d497; color:#fff; font-weight:600; opacity:1;
+}
+#bcPanel .bc-head button { flex: 0 0 auto; height: 30px; min-width: 30px; padding: 3px 6px; font-size: 12px; }
+@media (max-width: 1050px) {
+    #bcPanel .bc-head { grid-template-columns: minmax(0,1fr) 260px; }
+    #bcPanel .cbt-head-actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+    #bcPanel .bc-head { grid-template-columns: minmax(0,1fr); }
+    #bcPanel .cbt-head-process { justify-content: flex-start; flex-wrap: wrap; }
+    #bcPanel .cbt-head-process > span { flex: 0 1 auto; }
+}
+
+/* Mostradores semicirculares compactos, sem imagens ou bibliotecas externas. */
+.metrics {grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.metric {min-width:0;padding:8px 6px}
+.gaugeMetric {display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gaugeMetric small,.stateMetric small{margin-bottom:5px;font-weight:600}
+.gauge{position:relative;width:min(116px,100%);aspect-ratio:2 / 1;overflow:hidden}
+.gauge .arc{position:absolute;top:0;left:0;height:200%;width:100%;border-radius:50%;
+background:conic-gradient(from 270deg,var(--tone) 0deg var(--angle),#294653 var(--angle) 180deg,transparent 180deg 360deg);
+-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.gauge b{position:absolute;inset:auto 0 2px;text-align:center;color:var(--tone);font-size:clamp(12px,1.2vw,17px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gaugeDetail{font-size:10px;line-height:1.3;color:#a6c5d1;margin-top:4px;text-align:center;min-height:13px}
+.stateMetric{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px}
+.stateMetric b{font-size:17px;display:flex;align-items:center;gap:6px}
+.statusDot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#de9b48}.statusDot.connected{background:#2dd4a0}
+.countTrack{width:70%;height:6px;background:#294653;border-radius:5px;overflow:hidden}.countTrack i{display:block;height:100%;background:#2dd4c1}
+@media(max-width:950px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

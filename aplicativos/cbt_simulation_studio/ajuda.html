@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CBT Simulation Studio V6.0 R5 — Ajuda</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font: 15px/1.65 Arial, sans-serif; background: #eef3f7; color: #203448; }
+        header { background: #102b40; color: white; padding: 24px max(24px, calc((100vw - 1120px)/2)); }
+        header p { margin: 0; color: #b2d8e5; }
+        h1 { margin: 0; font-size: 26px; }
+        h2 { color: #1e536b; font-size: 21px; border-bottom: 1px solid #d7e3eb; padding-bottom: 6px; }
+        h3 { font-size: 16px; color: #20455b; margin-bottom: 4px; }
+        .layout { max-width: 1160px; padding: 18px 20px; margin: auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: start; }
+        nav { position: sticky; top: 12px; background: white; border: 1px solid #cddce5; border-radius: 6px; padding: 14px; }
+        nav a { display: block; padding: 4px 0; font-size: 14px; }
+        a { color: #17628b; }
+        section { background: white; border: 1px solid #d2dfe7; border-radius: 7px; padding: 18px; margin: 0 0 16px; scroll-margin-top: 12px; }
+        section h2 { margin-top: 0; }
+        code { background: #e9f1f5; padding: 2px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #172c3c; color: #e2eef6; padding: 14px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px; border-bottom: 1px solid #d9e5eb; text-align: left; vertical-align: top; }
+        th { background: #e7f1f5; }
+        .note { border-left: 4px solid #219088; background: #edf8f5; padding: 9px 12px; }
+        @media(max-width: 760px) { .layout { grid-template-columns: 1fr; padding: 8px; } nav { position: static; } section { padding: 13px; } }
+        @media print { nav { display: none; } .layout { display: block; } section { border: none; break-inside: avoid; } }
+    </style>
+</head>
+<body><div style="background:#fff4d2;color:#253448;padding:14px;font:15px Arial"><b>Edição Web:</b> esta ajuda original descreve também funções locais. No GitHub, use Integração, Switch virtual e IPMS; não há processos Node, acesso TCP físico nem SQLite. <a href="../../Tutorial_Publicacao.html">Instruções Web atualizadas</a>.</div><div style="padding:10px;background:#254158;color:white">EDIÇÃO WEB V1.0 R1 — módulos virtuais, sem acesso a CPU/RAM física, TCP físico ou processos Node. Consulte também o manual R1.</div>
+<header>
+    <h1>CBT Simulation Studio V6.0 R5</h1><section style="border:1px solid #9dbed3;padding:15px;margin:15px 0"><h2>CBT Simulation Studio V7.0 R1: novidades</h2><p>Inicie agora com <strong>INICIAR.vbs</strong> na raiz do pacote. O guia novo inclui instalação, repasse operacional, diagnóstico e testes.</p><p><a href="http://127.0.0.1:8760/guia.html">Abrir guia desta revisão</a></p></section>
+<p><strong>Novidade V6.0 R5:</strong> na aba Projeto, inicie o módulo e utilize PROJETO VISUAL para desenvolver um simulador por componentes. Consulte AJUDA dentro da aba Projeto para o manual atualizado do editor visual. Manobras por menu contextual (botão direito) e zoom por −/+ na IHM operacional. SIM 01 e SIM 02 foram convertidos em projetos visuais; os sinais originais e os módulos de comunicação são preservados.</p>
+    <p>Manual de instalação, desenvolvimento, integração e publicação</p>
+</header>
+<div class="layout">
+    <nav aria-label="Índice">
+        <strong>Sumário</strong>
+        <a href="#instalacao">Instalação e recursos</a>
+        <a href="#estrutura">Estrutura de pastas</a>
+        <a href="#fluxo">Fluxo de trabalho</a>
+        <a href="#integracao">Integração e cadastro</a>
+        <a href="#recursos">Mostradores CPU e RAM</a>
+        <a href="#projeto">Projeto: modelo e IHM</a>
+        <a href="#publicacao">Publicação portátil</a>
+        <a href="#comunicacao">Comunicação e sinais</a>
+        <a href="#switch">Switch e Rede</a>
+        <a href="#ipms">IPMS</a>
+        <a href="#eventos">Eventos e dados</a>
+        <a href="#testes">Testes de desenvolvimento</a>
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#transferencia">Transferência e backup</a>
+    </nav>
+    <main>
+        <section id="instalacao">
+            <h2>1. Instalação e recursos comuns</h2>
+            <p>Extraia a versão em uma pasta nova, por exemplo <code>C:\Projetos\cbt_simulation_v6</code>. Extraia em pasta nova; preserve os bancos, cadastros e projetos personalizados da instalação anterior. Preserve a versão anterior e seus projetos personalizados.</p>
+            <p>A pasta <code>recursos</code> concentra o único runtime comum: Node.js. O ZIP não contém Node. Não é necessário instalar Python, Go, MinGW, compiladores, npm ou pacotes externos.</p>
+            <table>
+                <tr><th>Recurso</th><th>Localização sugerida / função</th></tr>
+                <tr><td>Node.js Windows x64 portátil</td><td><code>recursos\Node\node.exe</code> ou Node disponível no PATH. Versão 22.13 ou superior (SQLite nativo). Todos os serviços e simuladores são JavaScript.</td></tr>
+            </table>
+            <p><strong>Uma única cópia de Node é suficiente:</strong> coloque <code>node.exe</code> em <code>recursos\Node\</code>. O Studio usa esse runtime em todos os processos. Os dois simuladores de referência também podem ser iniciados diretamente pelo INICIAR.bat de suas pastas utilizando o Node comum. Só copie Node para dentro de um simulador quando for transportá-lo como pacote independente, fora do Studio.</p>
+            <p>Execute <code>INICIAR.bat</code> na raiz. Ele seleciona Node, verifica as portas e abre o portal em <code>http://127.0.0.1:8760</code>. Não é necessário executar como administrador.</p>
+        </section>
+        <section id="estrutura">
+            <h2>2. Estrutura de pastas</h2>
+            <pre>cbt_simulation/
+    INICIAR.bat
+    ambiente/
+        portal.js
+        web/ajuda.html
+        modulos/
+            Studio/       Integração, configuração e dados
+            Ferramentas/  editor, templates, projetos e publicados
+            Switch/      encaminhamento e configuração
+            Ipms/        monitoramento e controle
+            Sniffer/     inspeção de rede
+        logs/
+    recursos/            ferramentas comuns, copiadas manualmente
+        Node/
+        testes/           testes opcionais e referência BC compactada
+    simuladores/
+        SIM_01/          BC JavaScript
+        SIM_02/          Motor CC JavaScript</pre>
+            <p>Cada simulador tem seu próprio servidor, modelo, runtime, IHM, adaptadores e pequenos módulos de comunicação locais. Não há referência à pasta do outro simulador. As cópias locais de Node são opcionais no Studio e necessárias somente ao utilizar um pacote independente fora do ambiente. Os testes e a referência histórica foram centralizados em recursos/testes, não são componentes de execução.</p>
+        </section>
+        <section id="fluxo">
+            <h2>3. Fluxo de trabalho</h2>
+            <h3>Rapidez de execução e relógio dos motores</h3>
+            <p>SIM 01 inicia em 5× e SIM 02 em 2× por padrão. A velocidade de bancada multiplica somente o tempo simulado, não a equação, parâmetros elétricos, limites de proteção ou intertravamentos. Selecione 1× para tempo real, 2×, 5× ou 10× para ensaio acelerado. No SIM 01, a rotação e o estado do grafo são calculados separadamente: a topologia só é recalculada quando muda um disjuntor ou uma fonte cruza 1750 rpm. Ambos mantêm seus passos fixos de integração e usam o relógio monotônico para compensar pequenas variações de agendamento. A compensação é limitada a 250 ms por ciclo para não tentar recuperar pausas longas do sistema operacional.</p>
+            <ol>
+                <li>Em Projeto, selecione um projeto visual existente ou crie um novo projeto.</li>
+                <li>Arraste equipamentos, conecte portas e configure propriedades na aba Projeto Visual. Use Código para consultar os arquivos e Testes para validar o modelo.</li>
+                <li>Valide o simulador em Integração. As alterações nos fontes não são aplicadas a um processo Node já iniciado: pare e execute novamente.</li>
+                <li>Use Switch e IPMS para verificar telemetria e autoridade de comando.</li>
+                <li>Na aba Publicação, gere um pacote portátil separado, sem modificar o simulador original.</li>
+                <li>Encerre o ambiente pelo botão do portal. Fechar o navegador não equivale a encerrar processos.</li>
+            </ol>
+            <p>O botão AJUDA no portal e em Integração abre este arquivo; o botão AJUDA em Projeto abre o manual HTML específico do editor visual.</p>
+        </section>
+        <section id="integracao">
+            <h2>4. Integração, configuração e cadastro</h2>
+            <p>A Visão Geral indica o estado de comunicação, estado do processo, recursos locais, valores e avarias de cada simulador. Os indicadores ONLINE e RUNNING não são equivalentes: um processo pode estar executando enquanto a IHM não responde, ou uma instância externa pode responder sem pertencer ao gerenciador.</p>
+            <table>
+                <tr><th>Simulador</th><th>HTTP</th><th>Arquivo</th><th>Argumentos</th></tr>
+                <tr><td>SIM 01 — BC JS</td><td>8091</td><td>node.exe</td><td>server.js --port 8091</td></tr>
+                <tr><td>SIM 02 — Motor CC JS</td><td>8092</td><td>node.exe</td><td>server.js --port 8092</td></tr>
+            </table>
+            <h3>Registrar outro simulador</h3>
+            <p>Clique em ＋, selecione o ID livre, arquivo JavaScript <code>server.js</code> ou manifesto <code>framework.json</code>, nome, IP e porta HTTP. Não é necessário copiar Node para o diretório do simulador: a Integração usa o runtime do portal. Confirme Salvar; Cancelar não cria cadastro. Para um simulador remoto, ele deve ser iniciado no computador de destino. O seletor de arquivos usa o diálogo nativo do Windows (PowerShell integrado ao próprio sistema), sem instalação adicional.</p>
+            <h3>Comandos</h3>
+            <p>▶ e ■ iniciam e encerram o processo; iniciar, pausar e resetar atuam no modelo sem encerrar o processo. LOCAL e REMOTO definem quem pode comandar. O botão do modo confirmado pelo modelo fica verde; na falta de comunicação nenhum botão indica modo ativo. A engrenagem abre configuração e o ícone de tela cheia amplia a IHM. O botão de abrir IHM independente acessa a página original.</p>
+            <p>Excluir cadastro não apaga arquivos do simulador. Renumerar move a pasta correspondente; pare o processo antes de fazê-lo. SIM 01 e SIM 02 são os modelos de referência e têm IDs reservados nesta versão.</p>
+        </section>
+        <section id="recursos">
+            <h2>5. Mostradores CPU e RAM</h2>
+            <p>Os quatro mostradores são alimentados pela API <code>/api/status</code> da Integração. A coleta ocorre a cada segundo, independentemente da disponibilidade de rede. A interface consulta periodicamente as últimas amostras.</p>
+            <table>
+                <tr><th>Mostrador</th><th>Grandeza</th></tr>
+                <tr><td>CPU sistema</td><td>Percentual de tempo ativo de todos os processadores lógicos do computador. Usa os contadores de atividade <code>os.cpus()</code> do Node, com cálculo entre duas amostras.</td></tr>
+                <tr><td>RAM sistema</td><td>Memória física utilizada = total menos disponível. Usa <code>os.totalmem()</code> e <code>os.freemem()</code>. O arco representa a porcentagem da RAM física.</td></tr>
+                <tr><td>CPU simuladores</td><td>Soma do uso de CPU dos processos iniciados pelo gerenciador, normalizada pela capacidade total do computador. Cada processo próprio informa seus contadores reais via IPC Node (<code>process.cpuUsage()</code>).</td></tr>
+                <tr><td>RAM simuladores</td><td>Soma da memória residente dos processos próprios, em MiB (indicada como MB); arco em relação à RAM física total. Usa <code>process.memoryUsage.rss()</code>. Páginas compartilhadas podem ser contadas em mais de um processo.</td></tr>
+            </table>
+            <p>0 indica que não há consumo medido na amostra ou nenhum processo próprio está em execução. O traço — significa que o dado ainda não está disponível, inclusive na primeira amostra de CPU. Processos externos/remotos não entram nos totais locais de simuladores. As medições de CPU e RAM do sistema incluem os demais processos do computador.</p>
+        </section>
+        <section id="projeto">
+            <h2>6. Projeto: modelo e IHM</h2>
+            <p>O novo editor visual V6.0 R5 apresenta uma biblioteca de componentes, uma área de desenho e um painel de propriedades. Arraste objetos, conecte os terminais, configure parâmetros e salve. Os arquivos JavaScript, HTML e o catálogo de sinais são gerados automaticamente. Use a aba CÓDIGO para consultar os fontes gerados. SIM 01 e SIM 02 são projetos visuais completos, com componentes específicos e código gerado. Pare o simulador na aba Integração antes de salvar alterações.</p>
+            <p>O botão NOVO PROJETO cria um projeto visual independente em <code>ambiente/modulos/Ferramentas/projetos/NOME</code>; escolha um projeto em branco ou um dos três exemplos. O manual AJUDA dentro da aba Projeto descreve os componentes, modelos, limitações e controles. Inicie o módulo Projeto no portal, se estiver offline.</p>
+            <p>Em TESTES, execute a prévia local do modelo gerado, visualize as grandezas e as tendências. Em PUBLICAÇÃO, gere o ZIP e registre o manifesto em Integração/Runtime conforme o fluxo existente. JavaScript continua sendo a única linguagem de simuladores.</p>
+            <h3>Separação de responsabilidades</h3>
+            <ul>
+                <li><code>model.js</code>: parâmetros, equações, estado, limites e intertravamentos.</li>
+                <li><code>runtime.js</code>: ritmo de simulação e adaptação de comandos; não depende do navegador.</li>
+                <li><code>server.js</code>: composição do relógio e transportes.</li>
+                <li><code>adapters/</code> e <code>communication.js</code>: HTTP, configuração TCP e telemetria.</li>
+                <li><code>index.html</code>, <code>ihm.js</code> e <code>style.css</code>: visualização, comandos do operador e apresentação, separados do modelo.</li>
+                <li><code>shared/contract.js</code>: codifica o estado no contrato CBT de telemetria, sem alterar as variáveis do modelo.</li>
+                <li><code>shared/http-admin.js</code> e <code>shared/tcp.js</code>: funções de administração HTTP e transporte TCP locais e reutilizáveis.</li>
+                <li><code>signals.json</code>: documentação dos sinais, tipos, unidades e acesso R/RW/W.</li>
+                <li><code>communication.json</code>: habilitação e porta TCP. HTTP permanece disponível independentemente de TCP.</li>
+                <li><code>framework.json</code>: identidade, versão de arquitetura (<code>cbt.modular/1</code>), host, porta HTTP e argumentos de inicialização. O nome é atribuído automaticamente na criação.</li>
+                <li>Os testes de referência ficam em <code>recursos/testes</code>, fora das pastas de execução.</li>
+            </ul>
+            <h3>Arquitetura padrão dos novos simuladores</h3>
+            <pre>NOME/
+    model.js
+    runtime.js
+    server.js
+    index.html
+    ihm.js
+    style.css
+    communication.js
+    communication.json
+    framework.json
+    signals.json
+    adapters/
+        http.js
+        tcp.js
+    shared/
+        contract.js
+        http-admin.js
+        tcp.js
+    INICIAR.bat</pre>
+            <p>O template legado contém um sistema de primeira ordem normalizado, com constante de tempo de 1 s e passo de integração de 0,1 s. Em <code>model.js</code>, a função <code>createModel()</code> retorna <code>step(dt)</code>, <code>state()</code>, <code>set(sinal, valor)</code> e <code>reset()</code>. Substitua as equações e estados pelo equipamento de interesse, mantendo o contrato entre modelo e runtime. O runtime contém o relógio, histórico, comandos e autoridade Local/Remoto. <code>server.js</code> compõe as instâncias e inicia os adaptadores. Não implemente equações no runtime, no servidor ou na IHM.</p>
+            <p>Para novo equipamento fora da biblioteca, amplie o motor físico e a biblioteca visual ou desenvolva código personalizado. Nos projetos visuais o catálogo e a IHM são gerados. Os adaptadores HTTP/TCP e o contrato de telemetria normalmente podem permanecer iguais. A porta HTTP padrão do projeto novo é 8093 e a TCP é 9093, desabilitada. Escolha portas livres na publicação e na administração de TCP; cada simulador local precisa de portas distintas. Projetos anteriores não são convertidos automaticamente.</p>
+            <p>Preserve unidades, condições iniciais, limites físicos e testes. O modelo deve executar sem IHM aberta. Evite inserir comunicação, sockets ou acesso a arquivos de configuração no núcleo matemático.</p>
+        </section>
+        <section id="publicacao">
+            <h2>7. Publicação de pacote portátil</h2>
+            <ol>
+                <li>Salve o projeto, selecione Publicação e informe uma porta HTTP livre.</li>
+                <li>Clique Gerar pacote portátil. O código JavaScript é validado por <code>node --check</code>.</li>
+                <li>O resultado aparece em <code>ambiente\modulos\Ferramentas\publicados\NOME_portatil.zip</code>.</li>
+                <li>Extraia; copie manualmente o Node portátil para a pasta que contém <code>server.js</code>; execute <code>INICIAR.bat</code>.</li>
+                <li>Registre o manifesto <code>framework.json</code> no ambiente de execução, com a porta correspondente.</li>
+            </ol>
+            <p>O pacote contém o código, interface, dependências pequenas locais, manifesto e catálogo. Para projetos marcados <code>cbt.modular/1</code>, também valida a presença dos módulos obrigatórios e as configurações de sinais e comunicação. A publicação exclui Node, bancos de dados, logs e arquivos de teste identificados. Não depende da pasta recursos após copiar o Node para dentro da pasta publicada. A validação sintática não substitui a homologação física e funcional.</p>
+        </section>
+        <section id="comunicacao">
+            <h2>8. Comunicação, sinais e conexões</h2>
+            <p>HTTP/JSON é necessário para a IHM e para os proxies do Switch e IPMS. <code>GET /api/state</code> retorna o estado nativo; <code>POST /api/control/sinal/valor</code> transmite comandos. Nos simuladores BC, Motor CC e novos projetos modulares, <code>GET /api/telemetry</code> retorna o contrato cbt.telemetry/1.</p>
+            <p>O painel Comunicação configura experimentalmente o TCP de consulta, desabilitado por padrão, nas portas iniciais 9091 (BC), 9092 (Motor CC) ou 9093 (novos modelos). A lista do diálogo é preenchida pelo cadastro; selecione qualquer simulador que implemente a API de comunicação. O socket local aceita STATE ou TELEMETRY seguido de quebra de linha, e devolve JSON. É somente leitura; não substitui o HTTP. Modbus e serial são extensões futuras, não funcionalidades implantadas nos modelos.</p>
+            <p>A aba Conexões documenta contratos entre sinais, valida tipos/unidades quando disponíveis e salva a associação. Ela não implementa roteamento automático de valores entre modelos. O catálogo <code>signals.json</code> documenta os sinais; a fonte de verdade continua sendo o modelo. Para projetos independentes legados, use comentários <code>// CBT_READ: nome</code> e <code>// CBT_WRITE: nome</code> para incorporar sinais ao catálogo.</p>
+        </section>
+        <section id="switch">
+            <h2>9. Switch e Rede</h2>
+            <p>O Switch é um gateway lógico de oito portas para os simuladores. É escrito em JavaScript e usa HTTP e TCP; não é um switch Ethernet físico. A aba SWITCH reúne as portas, estado de alimentação, configuração e contadores. A aba TELEMETRIA apresenta os dados do simulador por porta. O Sniffer fica exclusivamente em Rede.</p>
+            <h3>Configurar uma porta</h3>
+            <ol>
+                <li>Inicie o Switch no portal; o símbolo de alimentação indica ligado ou desligado. Clique com o botão direito sobre a porta (ou no pequeno símbolo ⚙). Pelo teclado, use Shift+F10.</li>
+                <li>Escolha Sem configuração, HTTP, HTTPS, TCP de conexão ou TCP de telemetria CBT. Informe IP/domínio, porta TCP e, no caso HTTP, a rota de sondagem (normalmente <code>/api/state</code>).</li>
+                <li>Marque ou desmarque Cabo conectado, conforme a ligação lógica desejada. Clique Salvar. Cancelar ou Esc fecha sem alterações.</li>
+                <li>Para apagar o endereço, escolha Sem configuração e salve. Para cortar a comunicação sem apagar o destino, desmarque o cabo. A configuração é persistida em <code>Switch/config.json</code>.</li>
+            </ol>
+            <table><tr><th>Porta</th><th>Destino inicial</th></tr>
+            <tr><td>1</td><td>IPMS, HTTP 127.0.0.1:8200/config</td></tr>
+            <tr><td>2</td><td>Integração, HTTP 127.0.0.1:8080/</td></tr>
+            <tr><td>3</td><td>SIM 01 (BC), HTTP 127.0.0.1:8091/api/state</td></tr>
+            <tr><td>4</td><td>SIM 02 (Motor CC), HTTP 127.0.0.1:8092/api/state</td></tr>
+            <tr><td>5 a 8</td><td>Livres; associação automática dos novos IDs SIM 03 a SIM 06.</td></tr></table>
+            <p>As portas 3 a 8 são atualizadas automaticamente quando o cadastro HTTP correspondente é criado ou alterado. Alterações feitas manualmente no Switch permanecem até uma mudança do respectivo cadastro. Outros IDs podem utilizar portas livres manualmente. IPMS requer associação HTTP com o IP e porta registrados.</p>
+            <h3>Indicadores</h3>
+            <p>LED verde significa que a sondagem do destino respondeu; apagado indica cabo desconectado, falta de destino ou falta de resposta. Amarelo destaca falha após uma conexão anterior. O IP, porta, protocolo, estado e tempo de resposta são exibidos no cartão. Desligar o Switch bloqueia o encaminhamento; o painel continua disponível. A latência é da sondagem HTTP/TCP, não de transmissão Ethernet física.</p>
+            <h3>Telemetria por porta</h3>
+            <p>Abra a aba TELEMETRIA e selecione a porta na lista, ou clique diretamente em uma porta na aba SWITCH para abrir a telemetria correspondente. A consulta HTTP de telemetria pelo painel ocorre somente quando essa aba está aberta. Para HTTP, o painel consulta <code>/api/telemetry</code> pelo próprio gateway; para TCP de telemetria, o Switch envia <code>TELEMETRY</code> com quebra de linha ao destino. Nos modelos BC e Motor CC habilite TCP pelo diálogo Comunicação da Integração antes de usar as portas 9091/9092. Uma conexão TCP simples testa somente a abertura do socket. A tabela apresenta o último contrato válido, com identificador do simulador, hora da amostra, variáveis, unidades, alarmes e latência. O filtro local procura pelo nome da variável. As unidades ausentes são marcadas com traço; não são estimadas. Sem amostra válida, a tabela é limpa e o estado informa o motivo geral.</p>
+            <p>As requisições HTTP incluem consultas de telemetria encaminhadas, e as falhas contam erros de encaminhamento. Os valores são reais do modelo; não são fabricados pelo Switch.</p>
+            <h3>Rede e Sniffer</h3>
+            <p>A aba Rede possui inventário autorizado da sub-rede IPv4 privada /24 diretamente conectada, serviços observados, topologia lógica, histórico local e Sniffer. O Sniffer mostra os últimos 1000 eventos de encaminhamento HTTP, bloqueios, erros e respostas TCP de telemetria do Switch; filtre por porta, origem ou operação. O ícone de apagar limpa a memória da captura. Não captura pacotes brutos da placa de rede nem comprova vulnerabilidades. A avaliação agora é restrita a portas de serviços observadas; não executa exploração nem inspeção de certificado. Utilize somente redes próprias ou autorizadas.</p>
+        </section>
+        <section id="ipms">
+            <h2>10. IPMS</h2>
+            <p>Inicie o simulador na Integração, inicie e ligue o Switch e inicie o IPMS. Selecione SIM 01 ou SIM 02. O IPMS consulta o cadastro e encaminha o acesso por uma porta do Switch. A visualização embedded mostra a IHM operacional, sem as abas de desenvolvimento.</p>
+            <p><strong>Correção V5.9 R1 — partida dos DG:</strong> no SIM 01, PARTIR DG1, DG2 ou DGE inicia ou retoma automaticamente o relógio após a validação de autoridade e intertravamento. O mesmo comando opera pela Integração e pelo IPMS via Switch, inclusive após reset ou pausa, sem precisar iniciar o modelo em outra aba. O ritmo é o configurado no runtime (5× por padrão); o modelo matemático e os limites não mudaram. Se o comando for recusado, a IHM operacional exibe o motivo.</p>
+            <p>Coloque o simulador em REMOTO para comandar pelo IPMS. O botão do modo confirmado (LOCAL ou REMOTO) fica verde, sem texto de estado redundante. Em LOCAL os comandos de modelo vindos do IPMS são bloqueados. Ao desligar o Switch ou desconectar o cabo, aguarde a indicação de perda de comunicação e confirme que não há comandos aceitos.</p>
+        </section>
+        <section id="eventos">
+            <h2>11. Avarias, eventos e dados</h2>
+            <p>O banco SQLite central localiza-se em <code>ambiente\modulos\Studio\dados\eventos.sqlite3</code>. A aba Banco de Eventos apresenta registros e permite importação/exportação de configuração. O BC possui também SQLite próprio para sessões, reprodução e tabelas de eventos. Os logs de processos ficam no diretorio dados e os logs dos módulos em ambiente/logs.</p>
+            <p>Os bancos são gerados na execução. No BC, gravações periódicas idênticas são descartadas; comandos e mudanças de estado continuam registrados. SQLite usa WAL e sincronização NORMAL para reduzir bloqueios de escrita; arquivos temporários -wal e -shm podem aparecer durante a execução. Em caso de pane elétrica, as gravações mais recentes podem ser perdidas; encerre pelo portal antes de copiar a base; se ainda houver o arquivo -wal, preserve-o junto ao banco. Não os apague se os históricos forem necessários. A retirada de bancos do pacote de distribuição não apaga os bancos da sua instalação anterior.</p>
+        </section>
+        <section id="testes">
+            <h2>12. Testes</h2>
+            <p>Na raiz, execute <code>recursos\Node\node.exe recursos\testes\TESTAR_BC.js</code> para reproduzir a referência BC (183 estados), <code>recursos\Node\node.exe recursos\testes\TESTAR_MOTOR_CC.js</code> para verificar a partida e o disparo do motor, <code>recursos\Node\node.exe recursos\testes\TESTAR_MODELO_INICIAL.js</code> para validar o template e <code>recursos\Node\node.exe recursos\testes\TESTAR_TRANSPORTES.js</code> para testar HTTP/TCP em cópias temporárias. Os testes não são necessários durante a operação.</p>
+            <p>Faça uma validação no Windows após instalar: iniciar portal; iniciar ambos os simuladores, observar CPU/RAM; abrir Projeto e editar/salvar; publicar e iniciar o ZIP em pasta independente; abrir ajuda em ambos os módulos; verificar Switch/IPMS e perda de comunicação; encerrar pelo portal.</p>
+        </section>
+        <section id="diagnostico">
+            <h2>13. Diagnóstico</h2>
+            <table>
+                <tr><th>Sintoma</th><th>Ação</th></tr>
+                <tr><td>Node ausente</td><td>Copie node.exe apenas para recursos/Node. Em pacote independente, copie-o para a pasta do próprio SIM. Confira a arquitetura e versão.</td></tr>
+                <tr><td>Porta ocupada</td><td>Encerre versões anteriores. Não finalize processos que não reconhece.</td></tr>
+                <tr><td>CPU/RAM com traço</td><td>Aguarde duas amostras; confira o gerenciador e as permissões para consultar processos.</td></tr>
+                <tr><td>IPMS sem sincronismo</td><td>Confira alimentação, cabo, destino HTTP, simulador ONLINE e IP/porta registrados.</td></tr>
+                <tr><td>Publicação recusada</td><td>Consulte resultado, corrija a sintaxe JS e confira o Node e os caminhos.</td></tr>
+            </table>
+        </section>
+        <section id="transferencia">
+            <h2>14. Transferência para outra máquina e preservação</h2>
+            <p>Leve <code>ambiente</code>, <code>simuladores</code> (excluindo as cópias dos node.exe se já houver uma cópia no destino) e <code>INICIAR.bat</code>, incluindo os projetos e configurações que deseja preservar. As ferramentas grandes podem ser repostas em <code>recursos</code> no computador de destino. Não é necessário repetir as cópias manuais do Node nos SIMs dentro do Studio. Copie apenas se usar simuladores fora do ambiente.</p>
+            <p>Preserve as versões anteriores em pastas separadas. Importe somente cadastros JavaScript, verificando caminhos, IDs e portas. Migre apenas projetos independentes que deseja continuar editando e revise o cadastro de quaisquer simuladores adicionais. Não mova os diretórios internos sem conferir os caminhos relativos.</p>
+            <p class="note">O Studio é um ambiente de simulação de engenharia, não um controlador de instalações reais. Mantenha o ambiente isolado e use os comandos exclusivamente nos modelos simulados.</p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

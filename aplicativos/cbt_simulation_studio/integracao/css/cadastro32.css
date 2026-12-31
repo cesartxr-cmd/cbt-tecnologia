@@ -1,0 +1,10 @@
+/* Janela de configuração compacta, independente da IHM. */
+#configDialog32 { color:#e9f6ff; background:#10232e; border:1px solid #456476; border-radius:8px; width:min(680px,94vw); max-height:90vh; overflow:auto; padding:16px; }
+#configDialog32::backdrop { background:#0009; }
+#configDialog32 .panel { border:0; padding:0; }
+#configDialog32 label { display:block; margin:8px 0; }
+#configDialog32 input:not([type=checkbox]), #configDialog32 select { width:100%; box-sizing:border-box; }
+.configGrid32 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+#configDialog32 details { margin:12px 0; }
+#configDialog32 summary { cursor:pointer; }
+@media(max-width:540px){.configGrid32{grid-template-columns:1fr;} #configDialog32 .exe-row{flex-wrap:wrap;}}
