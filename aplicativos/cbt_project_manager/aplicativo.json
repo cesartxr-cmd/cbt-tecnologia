@@ -1,0 +1,11 @@
+{
+  "schema": "cbt.app/1",
+  "id": "cbt_project_manager",
+  "nome": "CBT Project Manager",
+  "versao": "19.2",
+  "entrada": "index.html",
+  "icone": "▥",
+  "descricao": "Planejamento, requisitos, riscos, custos e projetos.",
+  "categoria": "Engenharia",
+  "ordem": 70
+}
