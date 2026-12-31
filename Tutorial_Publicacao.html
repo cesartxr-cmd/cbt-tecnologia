@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CBT Tecnologia — Manual do framework V2.0</title><style>body{margin:0;background:#edf1f5;color:#14212b;font:16px/1.6 Arial,sans-serif}main{box-sizing:border-box;max-width:900px;margin:24px auto;background:white;padding:34px;box-shadow:0 3px 18px #0001}h1{font-size:28px;line-height:1.2}h2{font-size:21px;border-bottom:1px solid #b4c9db;padding-bottom:8px;margin-top:30px}a{color:#17628a}code,pre{background:#eff3f7;padding:3px;border-radius:4px}pre{padding:16px;overflow:auto;white-space:pre-wrap}aside{background:#fff6db;padding:15px;border-left:4px solid #c99330}li{margin-bottom:7px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5df;padding:7px;text-align:left}@media(max-width:600px){main{margin:0;padding:16px}}</style></head><body><main>
+<a href="index.html">← Portal CBT Tecnologia</a>
+<h1>CBT TECNOLOGIA — FRAMEWORK WEB V2.0</h1>
+<p>Organização, registro e publicação de aplicativos independentes · 31/12/2026</p>
+<nav><ol><li><a href="#arquitetura">Estrutura</a></li><li><a href="#manifesto">Padrão de aplicativo</a></li><li><a href="#novo">Registrar uma aplicação nova</a></li><li><a href="#github">Migrar o repositório existente</a></li><li><a href="#local">Uso local e catálogo</a></li><li><a href="#sim">Simuladores e desenvolvimento</a></li><li><a href="#limites">Compatibilidade e testes</a></li></ol></nav>
+<h2 id="arquitetura">1. Estrutura</h2>
+<pre>cbt-tecnologia/
+├── index.html                  ← framework
+├── Tutorial_Publicacao.html
+├── .nojekyll
+├── recursos/                   ← somente recursos do framework
+│   ├── framework.js
+│   ├── portal.js
+│   ├── config.js
+│   ├── catalogo.js
+│   └── base.css
+└── aplicativos/
+    ├── cbt_library/
+    ├── cbt_media/
+    ├── cbt_media_studio/
+    ├── cbt_project_manager/
+    ├── cbt_simulation_runtime/
+    ├── cbt_simulation_studio/
+    └── cbt_unifilar/
+        ├── aplicativo.json     ← identificação
+        └── index.html          ← abertura</pre>
+<p>O pacote também inclui <code>gateway-local.html</code> e <code>gateway/</code> para a consulta TCP opcional local. Não são parte do carregador de aplicativos e o gateway não é necessário para usar o GitHub Pages.</p>
+<p>Cada aplicativo contém sua própria interface e seus próprios recursos. O framework não carrega os códigos das aplicações na página inicial: somente lê metadados e cria atalhos. O navegador carrega uma aplicação apenas quando o usuário a abre.</p>
+<h2 id="manifesto">2. Padrão do manifesto</h2>
+<p>Coloque um arquivo <code>aplicativo.json</code> na raiz de cada aplicativo. Exemplo:</p>
+<pre>{
+  "schema": "cbt.app/1",
+  "id": "calculadora",
+  "nome": "CBT Calculadora",
+  "versao": "1.0",
+  "entrada": "index.html",
+  "icone": "∑",
+  "descricao": "Cálculos de engenharia.",
+  "categoria": "Engenharia",
+  "ordem": 80
+}</pre>
+<table><tr><th>Campo</th><th>Descrição</th></tr><tr><td>schema</td><td>Obrigatório: cbt.app/1.</td></tr><tr><td>id</td><td>Identificador único, letras minúsculas, números, hífen ou sublinhado.</td></tr><tr><td>nome</td><td>Nome que aparece na interface.</td></tr><tr><td>entrada</td><td>HTML inicial relativo à própria pasta (ex.: index.html, interface/inicio.html). Não aceita endereços externos nem caminho ..</td></tr><tr><td>versao, descricao, categoria</td><td>Metadados opcionais apresentados no cartão e nos filtros.</td></tr><tr><td>icone</td><td>Símbolo de texto ou emoji. Opcional.</td></tr><tr><td>iconeArquivo</td><td>Imagem opcional localizada dentro do aplicativo, ex.: icones/app.svg. Se informada, o arquivo é usado no lugar do símbolo.</td></tr><tr><td>ordem</td><td>Número opcional para ordenação; menor número aparece antes.</td></tr></table>
+<h2 id="novo">3. Registrar uma aplicação nova</h2>
+<ol><li>Crie a pasta <code>aplicativos/cbt_calculadora/</code>. Use preferencialmente nomes minúsculos sem espaços.</li><li>Coloque nela o HTML, seus scripts, estilos e recursos. Crie o manifesto seguindo o padrão acima. Teste a aplicação pelo próprio arquivo index.html.</li><li>Publique a pasta completa, preservando sua estrutura. No GitHub Pages, ao abrir o portal ou clicar Atualizar, o framework consulta a listagem da pasta aplicativos na API pública do GitHub e lê os manifestos no Pages. Não é necessário editar index.html ou framework.js.</li><li>Se houver erro de manifesto, o portal informa a pasta ignorada. Uma pasta sem manifesto não é registrada. Um ID duplicado é rejeitado.</li><li>Para excluir um aplicativo, retire sua pasta do repositório e aguarde a publicação. A próxima descoberta atualiza a lista.</li></ol>
+<aside>Em GitHub Pages a consulta online depende da API pública do GitHub e pode falhar por restrição de rede, quota ou publicação em andamento. Nesse caso, o catálogo de distribuição previamente gerado é exibido, com aviso. O arquivo recursos/catalogo.js é um índice de contingência, não uma lista de aplicativos embutida no framework.</aside>
+<h2 id="github">4. Migrar o GitHub existente</h2>
+<ol><li>Baixe e extraia o pacote V2.0 e faça backup do projeto atual em <a href="https://github.com/cesartxr-cmd/cbt-tecnologia">github.com/cesartxr-cmd/cbt-tecnologia</a> usando Code → Download ZIP.</li><li>Na aba Code, use <b>Add file → Upload files</b>. Envie primeiro a pasta <b>aplicativos</b>, preservando a estrutura. Como são muitos arquivos, se necessário envie uma aplicação por vez dentro da pasta aplicativos e confirme cada lote por Commit changes.</li><li>Envie a pasta recursos e os arquivos index.html, Tutorial_Publicacao.html, gateway-local.html e .nojekyll para a raiz. O gateway opcional só precisa estar na instalação local. Não envie ZIP, binários ou mídias pessoais.</li><li>Em Settings → Pages mantenha a publicação de main, raiz, se já estiver configurada. Aguarde a implantação e abra <a href="https://cesartxr-cmd.github.io/cbt-tecnologia/">https://cesartxr-cmd.github.io/cbt-tecnologia/</a>. Atualize a página (Ctrl+F5).</li><li>Confirme que os sete aplicativos abrem pela interface e por seus novos endereços diretos. Só depois disso remova do ramo principal as sete pastas antigas cbt_* que ficaram na raiz, para evitar duplicação. O upload de novos arquivos não apaga os antigos automaticamente. Se precisar manter atalhos antigos, preserve-os como redirecionamentos pequenos. Não remova a pasta aplicativos nem o framework.</li></ol>
+<p>Exemplo de endereço direto: <a href="aplicativos/cbt_simulation_studio/index.html">aplicativos/cbt_simulation_studio/index.html</a>. O repositório cbt-library separado e as edições Azure não são alterados.</p>
+<h2 id="local">5. Uso local (sem Node.js)</h2>
+<ol><li>Extraia o pacote completo e abra o index.html da raiz em Edge ou Chrome. Os sete atalhos iniciais são lidos de recursos/catalogo.js, sem conexão à internet.</li><li>Após incluir, remover ou modificar uma aplicação, clique em <b>Ler pasta aplicativos</b> e selecione a pasta aplicativos pertencente à mesma instalação. O navegador exige essa autorização: um arquivo HTML não pode enumerar silenciosamente os diretórios do computador.</li><li>O framework valida o JSON e confere se os arquivos de entrada e ícone existem na pasta escolhida. O catálogo é atualizado na interface; quando o navegador permite, fica preservado em armazenamento local.</li><li>Para guardar o índice de maneira portátil, clique em <b>Catálogo</b> e substitua recursos/catalogo.js pelo arquivo salvo. Isso também serve de contingência offline ou para um servidor estático diferente do GitHub Pages. Não é necessário modificar o framework.</li></ol>
+<p>Para um domínio personalizado, configure recursos/config.js com owner, repo e, opcionalmente, ref do repositório. No endereço github.io padrão, o framework identifica automaticamente a origem.</p>
+<h2 id="sim">6. Simuladores e desenvolvimento independente</h2>
+<p>Studio e Runtime preservam as versões Web anteriores e agora têm cópias locais dos recursos de simulação, para que cada pasta funcione sem depender de outra aplicação. A interface, modelos e comunicação continuam separados. Acesse diretamente o Studio ou Runtime por seus índices ou pelo portal genérico.</p>
+<p>Dentro de cada ambiente, <code>simuladores/SIM_01</code> e <code>simuladores/SIM_02</code> mantêm os arquivos de modelo, interface e comunicação da distribuição anterior e seus próprios índices. Um simulador pode ser executado diretamente pelo seu index.html com o adaptador local; quando aberto por Integração ou IPMS, utiliza a sessão do gerenciador virtual. Novos modelos visuais podem ser exportados em JSON do Studio e registrados em Integração no Studio ou no Runtime. Para registrar uma ferramenta totalmente independente no portal, crie uma nova pasta com manifesto.</p>
+<p>Switch e IPMS Web são virtuais. TCP físico requer o gateway local opcional: configure gateway/config.json, coloque node.exe portátil na pasta gateway e execute INICIAR.bat. A opção TCP local consulta STATE ou TELEMETRY de equipamento autorizado compatível com o protocolo CBT; não é um switch físico completo.</p>
+<h2 id="limites">7. Compatibilidade e testes</h2>
+<p>Validados por testes programáticos: leitura dos sete manifestos, descoberta de oitava aplicação sem alterações de código, filtragem de manifesto inválido, ID duplicado, caminhos restritos, referências de recursos, modelos BC e Motor CC e comunicação virtual Switch/IPMS. A API online foi simulada nos testes; a publicação real ainda precisa ser executada pelo proprietário do repositório. A inspeção visual no navegador não foi executada nesta sessão.</p>
+<p>As funcionalidades e limitações das edições Web V1.1 permanecem: acesso local sujeito às permissões do navegador; Media Studio requer codecs nativos e ainda necessita homologação da importação/exportação; IA e filtros FFmpeg avançados permanecem na edição local. Os arquivos originais congelados e versões Azure não foram modificados. Fotos e vídeos pessoais não devem ser publicados.</p>
+<p>O framework é leve e independente dos aplicativos. A CBT Library conserva os recursos incorporados de OCR/conversão da edição anterior; não foram removidos apenas para reduzir tamanho.</p>
+<a href="index.html">Voltar ao portal</a></main></body></html>

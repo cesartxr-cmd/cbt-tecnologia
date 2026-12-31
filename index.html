@@ -1,1 +1,26 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CBT Tecnologia — Portal Web</title><link rel="stylesheet" href="recursos/base.css"><style>.cards{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.cards{grid-template-columns:1fr}}</style></head><body><header><b>CBT TECNOLOGIA</b><a href="Tutorial_Publicacao.html">Ajuda · publicação e uso</a></header><main><h1>Ferramentas CBT</h1><p>Ambiente Web V1.1 · sete aplicações independentes</p><div class="cards"><a class="card" href="cbt_simulation_studio/index.html"><span class="sym">⚙</span><strong>Simulation Studio</strong><p>Projeto visual, edição JavaScript, testes e geração de simuladores.</p></a><a class="card" href="cbt_simulation_runtime/index.html"><span class="sym">▶</span><strong>Simulation Runtime</strong><p>BC, Motor CC, sinais e comunicação virtual.</p></a><a class="card" href="cbt_library/index.html"><span class="sym">▤</span><strong>Library</strong><p>Estantes, livros, leitor e editor HTML.</p></a><a class="card" href="cbt_media/index.html"><span class="sym">▧</span><strong>Media Library</strong><p>Fotos, vídeos e catálogo em pastas locais.</p></a><a class="card" href="cbt_unifilar/index.html"><span class="sym">⎍</span><strong>Unifilar</strong><p>Diagrama unifilar, componentes elétricos e relação de materiais.</p></a><a class="card" href="cbt_project_manager/index.html"><span class="sym">▥</span><strong>Project Manager</strong><p>Planejamento, requisitos, riscos, custos e gestão de projetos.</p></a><a class="card" href="cbt_media_studio/index.html"><span class="sym">◈</span><strong>Media Studio</strong><p>Edição de fotos e vídeos, montagem e restauração de cor.</p></a></div><div class="notice">Sem OneDrive ou Azure. Os arquivos pessoais permanecem no dispositivo. Publique apenas arquivos autorizados.</div></main><footer>CBT Tecnologia · edições GitHub independentes das versões congeladas</footer></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBT Tecnologia — Framework</title>
+<link rel="stylesheet" href="recursos/base.css">
+<style>
+header{position:sticky;top:0;z-index:2;min-height:56px}header div{display:flex;align-items:center;gap:12px}header small{font-size:12px}header a{white-space:nowrap}main{max-width:1280px;padding:36px 24px}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 2px}.toolbar input{flex:1;min-width:180px}.toolbar select{min-width:150px}.toolbar button{white-space:nowrap}.summary{display:flex;align-items:center;justify-content:space-between;gap:12px}.summary p{font-size:13px}.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:16px 0 28px}.app-card{display:flex;align-items:flex-start;gap:15px;padding:18px;border:1px solid #395063;border-radius:9px;background:#192733;color:inherit;min-height:120px;transition:background .12s,border-color .12s}.app-card:hover,.app-card:focus-visible{outline:none;border-color:#8cc5f1;background:#213749}.app-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;background:#263e50;border-radius:10px;color:#9ad1f3;font-size:28px}.app-icon img{max-width:42px;max-height:42px;object-fit:contain}.app-content strong{font-size:17px;color:#eef5fa}.app-content p{font-size:13px;line-height:1.45;margin:6px 0}.app-content small{font-size:11px}#status{font-size:13px;min-height:20px}#issues{font-size:13px;color:#e6c891}#empty{padding:22px;border:1px dashed #395063;text-align:center}[hidden]{display:none!important}@media(max-width:550px){main{padding:22px 14px}.app-grid{grid-template-columns:1fr}header small{display:none}.toolbar select{flex:1}.toolbar button{flex:1}.summary{align-items:flex-start;flex-direction:column;gap:0}}
+</style>
+<script defer src="recursos/config.js"></script>
+<script defer src="recursos/catalogo.js"></script>
+<script defer src="recursos/framework.js"></script>
+<script defer src="recursos/portal.js"></script>
+</head>
+<body>
+<header><div><b>CBT TECNOLOGIA</b><small>Framework Web V2.0</small></div><a href="Tutorial_Publicacao.html">? Ajuda</a></header>
+<main>
+<h1>Aplicativos</h1>
+<div class="toolbar"><input id="search" type="search" placeholder="Buscar aplicativo…" aria-label="Buscar aplicativo"><select id="category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select><button id="refresh" title="Descobrir aplicativos">↻ Atualizar</button><button id="save" title="Salvar catálogo de distribuição">⬇ Catálogo</button><input id="folder" type="file" webkitdirectory directory multiple hidden></div>
+<div class="summary"><p id="count">Carregando…</p><p id="status" role="status" aria-live="polite"></p></div>
+<details id="issues" hidden><summary>Manifestos não registrados</summary><ul id="issueList"></ul></details>
+<section class="app-grid" id="apps" aria-label="Aplicativos registrados"></section><p id="empty" hidden></p>
+<noscript>Ative JavaScript para que o framework leia o catálogo de aplicativos.</noscript>
+</main>
+<footer>CBT Tecnologia · Aplicações independentes</footer>
+</body></html>
