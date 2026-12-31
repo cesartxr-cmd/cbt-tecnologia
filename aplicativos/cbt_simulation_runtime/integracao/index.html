@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBT Runtime V2.0 — Integração</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1b27;--surface:#142635;--border:#345165;--text:#e1edf6;--muted:#a5bdcf;--accent:#77d4ea;--good:#4bd9a0;--bad:#ff8790;font:13px system-ui,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column}
+header,nav,.toolbar,.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{padding:7px 10px;background:#172d40;border-bottom:1px solid var(--border)}header strong{font-size:15px}
+nav{padding:7px 10px;border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap;min-height:46px}nav button{white-space:nowrap}
+button,select,input{background:#20394c;color:var(--text);border:1px solid #4c697d;border-radius:5px;padding:7px 9px;font:inherit}button{cursor:pointer}button:hover:not(:disabled){background:#2b5269}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}button:disabled{opacity:.45;cursor:default}button.active{background:#2e6482;border-color:var(--accent)}button.primary{background:#20604b;border-color:#4c9d80;font-weight:600}button[aria-pressed="true"]{background:#17774e;border-color:#54c995;font-weight:600}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px;overflow:hidden}section{min-height:0;overflow:auto}#detail{flex:1;display:flex;flex-direction:column;gap:7px;overflow:hidden}#frame{flex:1;width:100%;min-height:0;border:1px solid var(--border);border-radius:6px;background:var(--bg)}#detail:fullscreen{background:var(--bg);padding:8px}.space{flex:1}
+.small,.muted{color:var(--muted);font-size:12px}.good{color:var(--good)}.bad{color:var(--bad)}#message{color:#f5ce85;padding:0 10px;min-height:1em}#message:empty{display:none}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.metric{min-height:90px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px;display:grid;gap:6px}.metric label{color:var(--muted);font-size:11px;white-space:nowrap}.metric b{font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}.track{height:7px;border-radius:5px;background:#284354;overflow:hidden}.track i{display:block;height:100%;background:#40c3aa}.metric small{color:var(--muted)}.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #2e4657;white-space:nowrap}th{font-size:11px;text-transform:uppercase;color:var(--muted);background:#172c3b}td .actions{flex-wrap:nowrap}.nameLink{background:none;border:none;padding:0;color:var(--accent);font-weight:600}
+h2{font-size:15px;margin:0 0 10px}p{line-height:1.5}#notice{background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:5px}#notice:empty{display:none}.toolbar{padding:5px 0}#detail .toolbar{background:var(--surface);padding:7px;border-radius:5px;border:1px solid var(--border)}#detail .toolbar strong{font-size:14px}
+dialog{width:min(640px,95vw);max-height:90dvh;overflow:auto;background:#172c3b;border:1px solid #587487;color:var(--text);border-radius:8px;padding:18px}dialog::backdrop{background:#0009}form{display:flex;flex-direction:column;gap:10px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label,.field{display:flex;flex-direction:column;gap:5px}input:not([type=checkbox]),select{min-width:0}.pathrow{display:flex;gap:5px}.pathrow input{flex:1;min-width:0}.fieldError{color:var(--bad);margin:0}.fieldError:empty{display:none}.eventList{font:12px ui-monospace,Consolas,monospace;overflow:auto;background:#102334;border:1px solid var(--border);border-radius:5px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}.conn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px;border-bottom:1px solid var(--border)}
+[hidden]{display:none!important}@media(max-width:600px){.fields{grid-template-columns:1fr}header{gap:4px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:6px;font-size:12px}}
+</style>
+<script src="../recursos/web-r1/client.js"></script></head>
+<body>
+<header>
+    <strong>INTEGRAÇÃO</strong><span class="muted">Runtime V2.0</span><span class="space"></span>
+    <span id="managerStatus" class="muted">Conectando…</span>
+    <button id="register" class="primary" type="button">＋ REGISTRAR SIMULADOR</button>
+    <button id="runAll" type="button" title="Rodar todos os simuladores locais" aria-label="Rodar todos">▶</button>
+    <button id="stopAll" type="button" title="Parar todos os processos locais" aria-label="Parar todos">■</button>
+</header>
+<nav id="nav" aria-label="Integração"></nav>
+<div id="message" role="status" aria-live="polite"></div>
+<main>
+    <section id="overview">
+        <div id="metrics" class="metrics"></div>
+        <div class="tablewrap"><table>
+            <thead><tr><th>SIM</th><th>Equipamento</th><th>IP</th><th>Porta</th><th>Comunicação</th><th>Processo</th><th>CPU (%)</th><th>RAM (MB)</th><th title="Tensão (V) nos modelos de referência">Valor 1</th><th title="Corrente (A) nos modelos de referência">Valor 2</th><th title="Rotação (rpm) nos modelos de referência">Valor 3</th><th>Falha</th><th>Ações</th></tr></thead>
+            <tbody id="rows"></tbody>
+        </table></div>
+    </section>
+    <section id="detail" hidden>
+        <div class="toolbar">
+            <strong id="detailName"></strong><span id="detailStatus" class="muted"></span><span class="space"></span>
+            <button id="runOne" title="Rodar processo" aria-label="Rodar processo">▶</button>
+            <button id="stopOne" title="Parar processo" aria-label="Parar processo">■</button>
+            <button data-control="mode/local" aria-pressed="false">LOCAL</button>
+            <button data-control="mode/remote" aria-pressed="false">REMOTO</button>
+            <button data-control="start" title="Iniciar modelo" aria-label="Iniciar modelo">▷</button>
+            <button data-control="pause" title="Pausar modelo" aria-label="Pausar modelo">Ⅱ</button>
+            <button data-control="reset" title="Reset do modelo" aria-label="Reset do modelo">↻</button>
+            <button id="tcp" title="Comunicação TCP" aria-label="Comunicação TCP">⇄</button>
+            <button id="config" title="Editar cadastro" aria-label="Editar cadastro">⚙</button>
+            <button id="independent" title="Abrir IHM independente" aria-label="Abrir IHM independente">↗</button>
+            <button id="full" title="Tela cheia / voltar" aria-label="Tela cheia / voltar">⛶</button>
+        </div>
+        <div id="notice">Aguardando simulador</div>
+        <iframe id="frame" title="Interface do simulador" allowfullscreen allow="fullscreen" hidden></iframe>
+    </section>
+    <section id="faults" hidden><h2>AVARIAS</h2><div id="faultRows"></div></section>
+    <section id="events" hidden>
+        <div class="toolbar"><h2>Banco de eventos</h2><span class="space"></span><button id="eventRefresh">↻ Atualizar</button><button id="export">Exportar cadastro</button><button id="import">Importar cadastro</button><button id="migrate">Migrar versão anterior</button><input id="upload" type="file" accept=".json" hidden></div>
+        <pre id="eventList" class="eventList"></pre>
+    </section>
+    <section id="connections" hidden>
+        <h2>Conexões entre modelos</h2><p class="muted">As relações permanecem documentais até ativar o repasse. O destino deve estar em modo Remoto.</p>
+        <div class="toolbar"><select id="from" aria-label="Origem"></select><input id="outSignal" placeholder="Sinal de saída" list="outCatalog"><datalist id="outCatalog"></datalist><select id="to" aria-label="Destino"></select><input id="inSignal" placeholder="Sinal de entrada" list="inCatalog"><datalist id="inCatalog"></datalist><button id="addConn">Adicionar</button></div>
+        <div id="linkEngine" style="border:1px solid #486378;padding:10px;margin:10px 0;background:#101d2a"><button id="linkToggle">▶ ATIVAR REPASSE</button> <span>Simuladores locais, sinais numéricos de mesma unidade. Destino em Remoto.</span><div id="linkStatus" role="status" style="padding-top:8px;line-height:1.6">Repasse desativado.</div></div><div id="connList"></div>
+    </section>
+</main>
+<dialog id="configDialog" aria-labelledby="configTitle">
+    <form id="configForm" novalidate>
+        <h2 id="configTitle">Registrar simulador</h2>
+        <div class="fields">
+            <label>Identificador<select id="simId"></select></label>
+            <label>Nome<input id="simName" maxlength="120" autocomplete="off"></label>
+            <label>Endereço IPv4<input id="simIp" value="127.0.0.1" autocomplete="off"></label>
+            <label>Porta HTTP<input id="simPort" type="number" min="1" max="65535"></label>
+        </div>
+        <div class="field" id="sourceGroup"><label for="source">Manifesto framework.json ou arquivo principal .js</label>
+            <div class="pathrow"><input id="source" placeholder="C:\Simuladores\MeuSIM\framework.json" autocomplete="off"><button type="button" id="browse" title="Selecionar arquivo">…</button></div>
+            <span class="muted">Extraia o pacote publicado antes de cadastrar. O Node comum será usado automaticamente.</span>
+        </div>
+        <label><input id="enabled" type="checkbox" checked> Habilitado</label>
+        <p class="fieldError" id="configError" role="alert"></p>
+        <div class="actions"><span class="space"></span><button type="button" id="cancelConfig">Cancelar</button><button id="saveConfig" class="primary" type="submit">Salvar cadastro</button></div>
+    </form>
+</dialog>
+<dialog id="tcpDialog" aria-labelledby="tcpTitle">
+    <form id="tcpForm" novalidate>
+        <h2 id="tcpTitle">Comunicação TCP</h2>
+        <p>HTTP permanece ativo para IHM, Switch e IPMS. TCP CBT oferece telemetria somente leitura.</p>
+        <label><input type="checkbox" id="tcpEnabled"> Habilitar socket TCP</label>
+        <label class="field">Porta TCP<input id="tcpPort" type="number" min="1024" max="65535"></label>
+        <p id="tcpStatus" role="status"></p>
+        <div class="actions"><button id="tcpClose" type="button">Fechar</button><span class="space"></span><button type="submit" id="tcpSave" class="primary">Aplicar</button></div>
+    </form>
+</dialog>
+<script>
+'use strict';
+// O Runtime utiliza o cadastro persistente do servidor como única fonte de verdade.
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const simLabel=id=>'SIM '+String(id).padStart(2,'0');
+const isLocal=s=>(s.ip||'127.0.0.1')==='127.0.0.1';
+const entry=id=>cfg.simulators.find(s=>s.id===Number(id));
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let cfg={simulators:[],connections:[]}, states={}, resources={}, tab='overview', selected=null, configOriginal=null;
+let signature='', polling=false, online=false, configBusy=false, tcpId=null, detailRequest=0, detailLive=null, busyCommands=new Set();
+async function api(route,method='GET',body,timeout=5000){
+    const r=await fetch('/api/'+route,{method,headers:{'Content-Type':'application/json','X-CBT-Local':'1'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(timeout)});
+    const data=await r.json();
+    if(!r.ok)throw Error(data.error||'HTTP '+r.status);
+    return data;
+}
+function message(s=''){ $('message').textContent=s; }
+function emptyFrame(){const frame=$('frame');if(frame.getAttribute('src'))frame.removeAttribute('src');frame.hidden=true;}
+function setTab(next){
+    if(next==='help'){window.open('../ajuda.html','_blank','noopener');return;}
+    const previous=tab;tab=next;
+    selected=next.startsWith('sim:')?Number(next.slice(4)):null;
+    if(previous!==next){detailRequest++;detailLive=null;emptyFrame();}
+    for(const name of ['overview','detail','faults','events','connections'])$(name).hidden=name!==(selected===null?tab:'detail');
+    renderNav();render();
+    if(tab==='events')loadEvents();
+    if(tab==='connections')renderConnections();
+    if(selected!==null)refreshDetail();
+}
+function renderNav(){
+    const tabs=[['overview','VISÃO GERAL'],...cfg.simulators.map(s=>['sim:'+s.id,simLabel(s.id)]),['faults','AVARIAS'],['events','BANCO DE EVENTOS'],['connections','CONEXÕES'],['help','AJUDA']];
+    const key=JSON.stringify(tabs)+tab;
+    if($('nav').dataset.key===key)return;
+    $('nav').dataset.key=key;
+    $('nav').replaceChildren(...tabs.map(([id,label])=>{
+        const b=document.createElement('button');b.textContent=label;b.classList.toggle('active',id===tab);b.onclick=()=>setTab(id);return b;
+    }));
+}
+function applyConfig(data){
+    const next=JSON.stringify(data);
+    if(next===signature)return;
+    cfg=data;signature=next;
+    if(selected!==null&&!entry(selected)){setTab('overview');return;}
+    renderNav();if(tab==='connections')renderConnections();
+}
+const numeric=v=>typeof v==='number'&&Number.isFinite(v);
+const format=(v,d=1)=>numeric(v)?v.toFixed(d):'—';
+const pct=(v,t)=>numeric(v)&&numeric(t)&&t>0?100*v/t:null;
+function meter(label,value,display,detail){
+    const p=numeric(value)?Math.min(100,Math.max(0,value)):0;
+    const color=p>=90?'#f16e77':p>=75?'#e6c665':'#40c3aa';
+    return '<div class="metric"><label>'+label+'</label><b>'+display+'</b><div class="track" role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" '+(numeric(value)?'aria-valuenow="'+p.toFixed(1)+'"':'aria-valuetext="Sem amostra"')+'><i style="width:'+p+'%;background:'+color+'"></i></div><small>'+detail+'</small></div>';
+}
+function renderMetrics(){
+    const sys=resources.system||{},sims=resources.simulators||{};
+    const ram=pct(sys.ram_used_mb,sys.ram_total_mb),sr=pct(sims.ram_mb,sys.ram_total_mb);
+    const count=cfg.simulators.filter(s=>states[s.id]?.online).length;
+    $('metrics').innerHTML=[
+        meter('CPU SISTEMA',sys.cpu,format(sys.cpu)+' %','Sem acesso à CPU física'),
+        meter('RAM SISTEMA',ram,numeric(sys.ram_used_mb)?format(sys.ram_used_mb/1024)+' GB':'—',numeric(ram)?format(ram)+' % da RAM':'Sem amostra'),
+        meter('CPU SIMULADORES',sims.cpu,format(sims.cpu)+' %','Modelos Web'),
+        meter('RAM SIMULADORES',sr,format(sims.ram_mb)+' MB',numeric(sr)?format(sr)+' % da RAM':'Sem amostra'),
+        meter('MODELOS ONLINE',pct(count,cfg.simulators.length),count+' / '+cfg.simulators.length,'Cadastro ativo'),
+        '<div class="metric"><label>GERENCIADOR</label><b class="'+(online?'good':'bad')+'">'+(online?'ONLINE':'OFFLINE')+'</b><small>'+esc(online?'Navegador • recursos físicos indisponíveis':'Sem comunicação')+'</small></div>'
+    ].join('');
+}
+function renderOverview(){
+    renderMetrics();
+    $('rows').innerHTML=cfg.simulators.map(s=>{
+        const v=states[s.id]||{},values=v.valores||[],id=s.id,run=Boolean(v.running),on=Boolean(v.online),remote=!isLocal(s);
+        return '<tr><td>'+simLabel(id)+'</td><td><button class="nameLink" data-action="open" data-id="'+id+'">'+esc(s.name)+'</button></td><td>'+esc(s.ip||'127.0.0.1')+'</td><td>'+esc(s.port||'—')+'</td><td class="'+(on?'good':'bad')+'">'+(on?'ONLINE':s.enabled?'OFFLINE':'DESABILITADO')+'</td><td>'+(!s.enabled?'—':remote?'REMOTO':v.starting?'INICIANDO':run?'RODANDO':'PARADO')+'</td><td>'+format(v.cpu)+'</td><td>'+format(v.ram_mb)+'</td>'+[0,1,2].map(i=>'<td>'+format(values[i],2)+'</td>').join('')+'<td>'+esc(v.fault||0)+'</td><td><div class="actions">'+
+            '<button data-id="'+id+'" data-action="open" title="Abrir IHM">↗</button>'+
+            '<button data-id="'+id+'" data-action="run" title="Rodar" '+(!online||remote||run||on||!s.enabled?'disabled':'')+'>▶</button>'+
+            '<button data-id="'+id+'" data-action="stop" title="Parar" '+(!online||!run?'disabled':'')+'>■</button>'+
+            '<button data-id="'+id+'" data-action="edit" title="Configuração">⚙</button>'+
+            '<button data-id="'+id+'" data-action="rename" title="Alterar ID" '+(id<=2||run?'disabled':'')+'>✎</button>'+
+            '<button data-id="'+id+'" data-action="delete" title="Excluir cadastro" '+(run?'disabled':'')+'>⌫</button>'+
+            '</div></td></tr>';
+    }).join('')||'<tr><td colspan="13">Nenhum simulador cadastrado. Use REGISTRAR SIMULADOR.</td></tr>';
+}
+function renderDetail(){
+    const s=entry(selected);if(!s)return;
+    const v=states[s.id]||{},on=Boolean(v.online),running=Boolean(v.running),remote=!isLocal(s);
+    const model=detailLive?.id===s.id?detailLive.state:null,mode=model?.mode||v.mode;
+    $('detailName').textContent=simLabel(s.id)+' — '+s.name;
+    $('detailStatus').textContent=(on?'ONLINE':v.starting?'INICIANDO':'OFFLINE')+' · '+(s.ip||'127.0.0.1')+':'+s.port;
+    $('detailStatus').className=on?'good':'muted';
+    $('runOne').disabled=!online||remote||running||on||!s.enabled;
+    $('stopOne').disabled=!online||!running;
+    $('tcp').disabled=!on||remote;
+    $('independent').disabled=!on;
+    for(const b of document.querySelectorAll('[data-control]')){
+        const isMode=b.dataset.control.startsWith('mode/');
+        b.disabled=!on||(!isMode&&mode==='remote');
+        if(isMode)b.setAttribute('aria-pressed',String(b.dataset.control==='mode/'+mode));
+    }
+    if(on){
+        const url=CBTModelURL(s.id,'engineering=1');
+        if($('frame').getAttribute('src')!==url)$('frame').src=url;
+        $('frame').hidden=false;$('notice').textContent='';
+    }else{
+        emptyFrame();
+        $('notice').textContent=v.starting?'Aguardando resposta do simulador…':remote?'Inicie o simulador no computador de destino.':'Clique em ▶ para iniciar o processo.';
+    }
+}
+function renderFaults(){
+    const active=cfg.simulators.filter(s=>states[s.id]?.fault);
+    $('faultRows').innerHTML=active.length?active.map(s=>'<p class="bad">'+simLabel(s.id)+' — '+esc(s.name)+' · Falha '+esc(states[s.id].fault)+'</p>').join(''):'<p>Nenhuma avaria recebida.</p>';
+}
+function render(){
+    $('managerStatus').textContent=online?'GERENCIADOR ONLINE':'GERENCIADOR OFFLINE';$('managerStatus').className=online?'good':'bad';
+    if(tab==='overview')renderOverview();else if(selected!==null)renderDetail();else if(tab==='faults')renderFaults();
+}
+async function refreshDetail(){
+    const id=selected;if(!id||!states[id]?.online)return;
+    const revision=++detailRequest;
+    try{
+        const r=await fetch('/sim/'+id+'/api/state',{cache:'no-store',signal:AbortSignal.timeout(2000)});
+        if(!r.ok)throw Error('Sem estado');
+        const state=await r.json();
+        if(revision===detailRequest&&selected===id){detailLive={id,state};renderDetail();}
+    }catch{if(revision===detailRequest){detailLive=null;renderDetail();}}
+}
+async function poll(){
+    if(polling)return;polling=true;
+    try{
+        const status=await api('status');states=status.states||{};resources=status.resources||{};online=true;
+        applyConfig(await api('config'));render();
+        if(selected!==null)await refreshDetail();
+    }catch(e){online=false;states={};resources={};render();}
+    finally{polling=false;}
+}
+async function monitor(){await poll();setTimeout(monitor,document.hidden?2000:850);}
+async function command(action,id=0){
+    const key=action+':'+id;if(busyCommands.has(key))return;
+    busyCommands.add(key);
+    try{
+        const result=await api('command','POST',{action,id},30000);
+        message(result.message||'Comando concluído');
+        if(!result.ok)throw Error(result.message);
+        await poll();
+    }catch(e){message(e.message);}
+    finally{busyCommands.delete(key);}
+}
+async function control(cmd){
+    const id=selected;if(!id)return;
+    if(cmd==='reset'&&!confirm('Reiniciar o modelo?'))return;
+    try{
+        const r=await fetch('/sim/'+id+'/api/control/'+cmd,{method:'POST',signal:AbortSignal.timeout(5000)});
+        const s=await r.json();
+        if(!r.ok)throw Error(s.error||'Comando recusado');
+        if(selected===id){detailRequest++;detailLive={id,state:s};renderDetail();}
+        message('');
+    }catch(e){message(e.message);}
+}
+$('rows').onclick=e=>{
+    const b=e.target.closest('button[data-action]');if(!b)return;
+    const id=Number(b.dataset.id),act=b.dataset.action;
+    if(act==='open')setTab('sim:'+id);else if(act==='edit')openConfig(id);else if(act==='delete')remove(id);else if(act==='rename')rename(id);else command(act,id);
+};
+$('runAll').onclick=()=>command('run_all');$('stopAll').onclick=()=>command('stop_all');
+$('runOne').onclick=()=>command('run',selected);$('stopOne').onclick=()=>command('stop',selected);
+for(const b of document.querySelectorAll('[data-control]'))b.onclick=()=>control(b.dataset.control);
+$('config').onclick=()=>openConfig(selected);
+$('independent').onclick=()=>{const s=entry(selected);if(s)window.open(CBTModelURL(s.id),'_blank','noopener');};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('detail').requestFullscreen();}catch(e){message(e.message);}};
+function fileOf(s){
+    if(s.source)return s.source;
+    const file=s.args?.[0]||'server.js';
+    if(/^(?:[A-Za-z]:[\\/]|[\\/])/.test(file))return file;
+    return (s.cwd||'simuladores/SIM_'+String(s.id).padStart(2,'0'))+'/'+file;
+}
+function localForm(){
+    const local=$('simIp').value.trim()==='127.0.0.1';
+    $('sourceGroup').hidden=!local;
+}
+function setConfigBusy(value){
+    configBusy=value;
+    for(const id of ['saveConfig','cancelConfig','browse','simName','simIp','simPort','source','enabled'])$(id).disabled=value;
+    $('simId').disabled=value||Boolean(configOriginal);
+}
+async function openConfig(id=null){
+    if(configBusy||$('configDialog').open)return;
+    try{
+        applyConfig(await api('config'));
+        const original=id!==null?entry(id):null;
+        if(original&&states[id]?.running)throw Error('Pare o processo antes de editar o cadastro.');
+        const free=Array.from({length:11},(_,i)=>i+1).filter(n=>!entry(n));
+        if(!original&&!free.length)throw Error('Todos os 11 identificadores estão ocupados.');
+        configOriginal=original?structuredClone(original):null;
+        const choices=original?[original.id]:free;
+        $('simId').replaceChildren(...choices.map(n=>new Option(simLabel(n),n)));
+        const next=original?.id||free[0];
+        $('simId').value=next;$('simName').value=original?.name||'';$('simIp').value=original?.ip||'127.0.0.1';
+        $('simPort').value=original?.port||8090+next;
+        $('source').value=original&&isLocal(original)?fileOf(original):'';
+        $('enabled').checked=original?.enabled??true;
+        $('configTitle').textContent=original?'Configurar '+simLabel(next):'Registrar simulador JavaScript';
+        $('configError').textContent='';setConfigBusy(false);localForm();
+        if(document.fullscreenElement)await document.exitFullscreen();
+        $('configDialog').showModal();$('simName').focus();
+    }catch(e){message(e.message);}
+}
+$('register').onclick=()=>openConfig();$('simIp').oninput=localForm;
+$('simId').onchange=()=>{if(!configOriginal)$('simPort').value=8090+Number($('simId').value);};
+$('cancelConfig').onclick=()=>{if(!configBusy)$('configDialog').close();};
+$('configDialog').addEventListener('cancel',e=>{if(configBusy)e.preventDefault();});
+$('browse').onclick=async()=>{
+    if(configBusy)return;
+    setConfigBusy(true);$('configError').textContent='';
+    try{
+        await api('select-main','POST',{});
+        let result;
+        for(let attempt=0;attempt<240;attempt++){
+            await sleep(500);result=await api('select-exe-status');
+            if(result.state!=='pending')break;
+        }
+        if(result?.state==='pending')throw Error('Seletor ainda aberto; conclua ou cancele.');
+        if(result?.error)throw Error(result.error);
+        if(!result?.path)return;
+        const info=await api('inspect-main','POST',{path:result.path,port:Number($('simPort').value)});
+        $('source').value=result.path;$('simName').value=info.name;$('simPort').value=info.port;
+    }catch(e){$('configError').textContent=e.message+' Informe o caminho manualmente se necessário.';}
+    finally{setConfigBusy(false);}
+};
+$('configForm').onsubmit=async e=>{
+    e.preventDefault();if(configBusy)return;
+    $('configError').textContent='';setConfigBusy(true);
+    try{
+        const id=Number($('simId').value),name=$('simName').value.trim(),ip=$('simIp').value.trim(),port=Number($('simPort').value),enabled=$('enabled').checked,source=$('source').value.trim();
+        if(!name)throw Error('Informe o nome do equipamento.');
+        const parts=ip.split('.');
+        if(parts.length!==4||parts.some(p=>!/^\d{1,3}$/.test(p)||Number(p)>255))throw Error('Informe um IPv4 válido.');
+        if(!Number.isInteger(port)||port<1||port>65535)throw Error('Informe uma porta HTTP válida.');
+        let item={id,name,ip,port,enabled,exe:'',args:[],technology:'js'};
+        if(ip==='127.0.0.1'&&(enabled||source)){
+            if(!source)throw Error('Informe o manifesto ou arquivo principal .js.');
+            const keepArgs=configOriginal&&source===fileOf(configOriginal)?configOriginal.args:undefined;
+            const info=await api('inspect-main','POST',{path:source,port,id,args:keepArgs});
+            item={...item,exe:info.exe,cwd:info.cwd,args:info.args,port:info.port,signals:info.signals||[],studio:true};
+            // Caminhos internos permanecem relativos à raiz do Runtime.
+            item.source=(info.cwd?String(info.cwd).replace(/[\\/]$/,'')+'/':'')+(info.manifest?'framework.json':info.args[0].split(/[\\/]/).pop());
+        }
+        const latest=await api('config');
+        if(!configOriginal&&latest.simulators.some(s=>s.id===id))throw Error('Identificador já cadastrado.');
+        if(configOriginal&&!latest.simulators.some(s=>s.id===id))throw Error('Cadastro não existe mais.');
+        const simulators=[...latest.simulators.filter(s=>s.id!==id),item].sort((a,b)=>a.id-b.id);
+        await api('config','POST',{simulators,connections:latest.connections||[]});
+        applyConfig(await api('config'));$('configDialog').close();setTab('sim:'+id);message('Cadastro salvo: '+simLabel(id));
+    }catch(err){$('configError').textContent=err.message;}
+    finally{setConfigBusy(false);}
+};
+async function remove(id){
+    if(!confirm('Remover o cadastro e suas conexões? Os arquivos físicos serão preservados.'))return;
+    try{applyConfig(await api('registry','POST',{action:'delete',id}));setTab('overview');message('Cadastro removido.');}catch(e){message(e.message);}
+}
+async function rename(id){
+    const free=Array.from({length:9},(_,i)=>i+3).filter(n=>!entry(n));
+    if(!free.length){message('Não há ID livre.');return;}
+    const value=prompt('Novo identificador disponível: '+free.join(', '),free[0]);if(value===null)return;
+    const next=Number(value);if(!free.includes(next)){message('ID indisponível.');return;}
+    if(!confirm('Alterar ID e mover a pasta padrão, se existir?'))return;
+    try{applyConfig(await api('registry','POST',{action:'rename',id,next}));setTab('sim:'+next);}catch(e){message(e.message);}
+}
+async function loadEvents(){
+    try{const d=await api('events');$('eventList').textContent=(d.events||[]).map(v=>v.join(' | ')).join('\n')||'Nenhum evento registrado.';}catch(e){$('eventList').textContent=e.message;}
+}
+$('eventRefresh').onclick=loadEvents;
+$('export').onclick=async()=>{
+    try{const d=await api('config');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='cbt_runtime_cadastro.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}catch(e){message(e.message);}
+};
+$('import').onclick=()=>$('upload').click();
+$('upload').onchange=async()=>{
+    const f=$('upload').files[0];$('upload').value='';if(!f||!confirm('Substituir o cadastro atual? Pare os processos antes.'))return;
+    try{const data=JSON.parse(await f.text());await api('config','POST',data);applyConfig(await api('config'));message('Cadastro importado.');setTab('overview');}catch(e){message(e.message);}
+};
+$('migrate').onclick=async()=>{
+    const path=prompt('Caminho completo do config.json da versão anterior:');if(!path||!confirm('Substituir o cadastro atual? Os arquivos da versão anterior não serão modificados.'))return;
+    try{applyConfig(await api('migrate','POST',{path}));setTab('overview');message('Cadastro migrado. Confira os caminhos.');}catch(e){message(e.message);}
+};
+function catalogs(){
+    for(const [select,list,access] of [['from','outCatalog','R'],['to','inCatalog','W']]){
+        const model=entry($(select).value);
+        $(list).replaceChildren(...(model?.signals||[]).filter(s=>String(s.access||'').includes(access)).map(s=>new Option(s.name,s.name)));
+    }
+}
+function renderConnections(){
+    const options=()=>cfg.simulators.map(s=>new Option(simLabel(s.id)+' — '+s.name,s.id));
+    for(const id of ['from','to']){const v=$(id).value;$(id).replaceChildren(...options());if(entry(v))$(id).value=v;}
+    catalogs();
+    $('connList').innerHTML=cfg.connections.map((l,i)=>'<div class="conn"><span>'+simLabel(l.from)+' · '+esc(l.out)+' → '+simLabel(l.to)+' · '+esc(l.input)+'</span><span class="space"></span><button data-remove="'+i+'">Excluir</button></div>').join('')||'<p>Nenhuma conexão documental registrada.</p>';
+}
+$('from').onchange=$('to').onchange=catalogs;
+async function saveConnections(links){
+    try{const latest=await api('config');await api('config','POST',{simulators:latest.simulators,connections:links});applyConfig(await api('config'));renderConnections();}catch(e){message(e.message);}
+}
+$('addConn').onclick=()=>{
+    const from=Number($('from').value),to=Number($('to').value),out=$('outSignal').value.trim(),input=$('inSignal').value.trim();
+    if(!entry(from)||!entry(to)||from===to||!out||!input){message('Selecione simuladores distintos e preencha os sinais.');return;}
+    if(cfg.connections.some(l=>l.to===to&&l.input===input)){message('Entrada já associada.');return;}
+    saveConnections([...cfg.connections,{from,to,out,input}]);
+};
+$('connList').onclick=e=>{const b=e.target.closest('[data-remove]');if(b)saveConnections(cfg.connections.filter((_,i)=>i!==Number(b.dataset.remove)));};
+async function readTCP(save=false){
+    $('tcpSave').disabled=true;
+    try{
+        const d=await api('communication/'+tcpId,save?'POST':'GET',save?{enabled:$('tcpEnabled').checked,port:Number($('tcpPort').value)}:undefined);
+        $('tcpEnabled').checked=d.enabled;$('tcpPort').value=d.port;
+        $('tcpStatus').textContent=d.active?'TCP ONLINE · '+d.active:'TCP físico indisponível; use o gateway local.';
+        $('tcpSave').disabled=false;
+    }catch(e){$('tcpStatus').textContent=e.message;}
+}
+$('tcp').onclick=async()=>{tcpId=selected;if(!tcpId)return;$('tcpTitle').textContent='Comunicação TCP — '+simLabel(tcpId);$('tcpStatus').textContent='Consultando…';$('tcpDialog').showModal();await readTCP();};
+$('tcpClose').onclick=()=>$('tcpDialog').close();
+$('tcpForm').onsubmit=e=>{e.preventDefault();readTCP(true);};
+renderNav();render();monitor();
+</script>
+<script>
+// Controles adicionais: preservam os controles e o cadastro existentes.
+(()=>{
+    const panel=document.getElementById('linkEngine'),toggle=document.getElementById('linkToggle'),result=document.getElementById('linkStatus');
+    let enabled=false, pending=false;
+    async function call(method='GET',data) {
+        const r=await fetch('/api/link-engine',{method,cache:'no-store',headers:{'X-CBT-Local':'1','Content-Type':'application/json'},...(data?{body:JSON.stringify(data)}:{})});
+        const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j;
+    }
+    function render(d) {
+        enabled=d.enabled;toggle.textContent=enabled?'■ DESATIVAR REPASSE':'▶ ATIVAR REPASSE';toggle.disabled=pending;
+        result.replaceChildren();
+        const heading=document.createElement('strong');heading.textContent=enabled?'REPASSE ATIVO':'REPASSE DESATIVADO';result.append(heading);
+        for(const l of d.links){const line=document.createElement('div');line.textContent='SIM '+l.from+' · '+l.out+' → SIM '+l.to+' · '+l.input+' | '+(l.value==null?'':l.value+' | ')+l.status;result.append(line);}
+    }
+    async function update(){if(panel.closest('[hidden]')||pending)return;try{render(await call());}catch(e){result.textContent=e.message;}}
+    toggle.onclick=async()=>{
+        if(!enabled&&!confirm('Ativar todas as conexões cadastradas? O repasse comandará entradas numéricas dos simuladores locais em modo Remoto.'))return;
+        pending=true;toggle.disabled=true;
+        try{render(await call('POST',{enabled:!enabled}));}catch(e){result.textContent=e.message;}
+        finally{pending=false;toggle.disabled=false;}
+    };
+    setInterval(update,700);update();
+})();
+
+</script></body>
+</html>

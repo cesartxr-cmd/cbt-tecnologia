@@ -1,0 +1,11 @@
+{
+  "schema": "cbt.app/1",
+  "id": "cbt_simulation_runtime",
+  "nome": "CBT Simulation Runtime",
+  "versao": "1.0 R1",
+  "entrada": "index.html",
+  "icone": "▶",
+  "descricao": "Execução de modelos, Switch e IPMS virtuais.",
+  "categoria": "Simulação",
+  "ordem": 20
+}

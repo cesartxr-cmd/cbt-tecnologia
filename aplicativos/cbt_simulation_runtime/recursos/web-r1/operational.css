@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #101b27; color: #e7eef6; font: 13px Arial, sans-serif; height: 100dvh; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px; background: #1b2d3e; border-bottom: 1px solid #344c60; }
+h1 { margin: 0; font-size: 15px; }
+button { background: #274257; color: inherit; border: 1px solid #486378; border-radius: 4px; font: inherit; padding: 6px 10px; cursor: pointer; }
+button:hover { background: #355d7b; }
+button[aria-pressed="true"] { background:#226d53; border-color:#5dc3a1; }
+#diagramFrame { position:relative; flex:1; min-height:0; overflow:hidden; }
+#diagram { width:100%; height:100%; display:block; touch-action:none; }
+.cbt-zoom { position:absolute; top:8px; right:8px; display:flex; align-items:center; gap:3px; padding:3px; background:#172a39e8; border:1px solid #496276; border-radius:5px; }
+.cbt-zoom button { width:31px; height:29px; padding:0; font-size:18px; line-height:1; }
+.cbt-zoom button:disabled { opacity:.35; cursor:default; }
+.cbt-zoom span { min-width:39px; text-align:center; font-size:11px; font-variant-numeric:tabular-nums; color:#abc8da; }
+#diagram.cbt-panning, #diagram.cbt-panning .object { cursor:grabbing; }
+.object { cursor: pointer; }
+.object-label, .value-label { fill: #e2ebf4; stroke: none; font: 11px Arial,sans-serif; text-anchor: middle; pointer-events: none; paint-order: stroke; }
+.value-label { font-size: 10px; fill: #9fc4dc; }
+.glyph { fill: currentColor; stroke: none; font: bold 17px Arial,sans-serif; text-anchor: middle; }
+footer { padding: 7px 12px; color: #9dc0d6; border-top: 1px solid #344c60; }
+#message { color: #f2bf80; }
+
+#profilePanel { padding:6px 12px; border-top:1px solid #344c60; max-height:30vh; overflow:auto; }
+#profilePanel summary { cursor:pointer; color:#b6cfe1; }
+#profileMetrics { padding:8px 0; font-variant-numeric:tabular-nums; }
+#profileInputs { display:flex; flex-wrap:wrap; gap:5px; padding-bottom:6px; }
+#profilePanel a { color:#80c7ed; }
