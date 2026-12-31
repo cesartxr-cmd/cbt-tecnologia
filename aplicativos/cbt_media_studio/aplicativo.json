@@ -1,0 +1,11 @@
+{
+  "schema": "cbt.app/1",
+  "id": "cbt_media_studio",
+  "nome": "CBT Media Studio",
+  "versao": "1.0",
+  "entrada": "index.html",
+  "icone": "◈",
+  "descricao": "Edição de fotos e vídeos, montagem e restauração.",
+  "categoria": "Biblioteca e mídia",
+  "ordem": 50
+}

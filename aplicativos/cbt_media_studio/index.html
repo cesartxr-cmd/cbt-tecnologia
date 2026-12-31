@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CBT Media Studio Web V1.0</title>
+  <link rel="stylesheet" href="ambiente/style.css">
+  <script defer src="ambiente/ai.js"></script>
+  <script defer src="ambiente/video.js"></script>
+  <script defer src="ambiente/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◈</span><div>CBT <b>MEDIA STUDIO</b><small>Web V1.0 · Editor no navegador</small></div></div>
+  <nav>
+    <button id="open" title="Abrir arquivo">⬆ <span>Abrir</span></button>
+    <button id="undo" title="Desfazer">↶</button><button id="redo" title="Refazer">↷</button>
+    <button id="reset" title="Restaurar original">⟲</button>
+    <button id="export" class="primary" title="Exportar arquivo">⬇ <span>Exportar</span></button>
+    <button id="full" title="Tela cheia">⛶</button>
+    <a class="button" href="ajuda.html" target="_blank" title="Ajuda">?</a>
+  </nav>
+</header>
+<input id="file" type="file" accept="image/*,video/*,.mp4,.mov,.mkv,.avi,.webm,.m4v,.mpeg,.mpg,.ts,.mts,.m2ts,.vob" hidden>
+<div class="app-tabs"><a class="active" href="index.html">FOTOS / AJUSTES</a><a href="video-studio.html">EDIÇÃO DE VÍDEOS</a><a href="video-studio.html#restauracao">RESTAURAÇÃO DE VÍDEOS</a><a href="animacao.html">ANIMAÇÃO IA DE FOTOS</a></div>
+<main>
+  <aside class="tools">
+    <h2>FERRAMENTAS</h2>
+    <div id="kind" class="pill">Nenhum arquivo</div>
+    <section class="group">
+      <h3>Transformação</h3>
+      <div class="toolgrid">
+        <button data-action="left" title="Girar 90° à esquerda">↶ 90°</button>
+        <button data-action="right" title="Girar 90° à direita">↷ 90°</button>
+        <button data-action="flipX" title="Espelhar horizontalmente">↔</button>
+        <button data-action="flipY" title="Espelhar verticalmente">↕</button>
+      </div>
+      <button id="crop">▣ Recortar foto</button>
+      <div class="pair"><label>Largura<input id="width" type="number" min="1" max="8192"></label><label>Altura<input id="height" type="number" min="1" max="8192"></label></div>
+      <label class="check"><input type="checkbox" id="ratio" checked> Manter proporção</label>
+      <button id="resize">↗ Redimensionar</button>
+    </section>
+    <section class="group">
+      <h3>Inteligência artificial</h3>
+      <div id="aiState" class="muted">ONNX opcional · runtime não incluído</div>
+      <label>Motor<select id="backend"><option value="auto">Automático (GPU → CPU)</option><option value="wasm">CPU / WASM</option></select></label>
+      <button id="remove">✂ Remover fundo</button>
+      <button id="upscale">✦ Super-resolução 3×</button>
+      <button id="diagnostic">⚙ Diagnóstico / modelos</button>
+    </section>
+    <section class="group"><h3>Arquivo</h3><div id="metadata" class="muted">Abra uma foto ou vídeo.</div></section>
+  </aside>
+  <article class="workspace">
+    <div class="viewbar"><div class="seg"><button data-view="edited" class="active">Editada</button><button data-view="original">Original</button><button data-view="split">Antes / depois</button></div>
+      <div class="zoom"><button id="zoomOut" title="Diminuir">−</button><button id="fit">Ajustar</button><button id="zoomIn" title="Ampliar">+</button></div></div>
+    <div id="stage" class="stage">
+      <video disablepictureinpicture disableremoteplayback id="video" class="video-decoder" playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <div id="drop" class="drop"><div class="dropicon">▧</div><h1>Abra sua mídia</h1><p>Arraste uma foto ou um vídeo para esta área.</p><button id="open2" class="primary">Selecionar arquivo</button><p class="muted">Processamento local · sem upload externo</p><div id="videoProblem" class="video-problem" hidden><p id="videoProblemText"></p><label>Formato de compatibilidade<select id="compatFormat"><option value="mp4">MP4 · H.264 / AAC (recomendado)</option><option value="webm">WebM · VP8 / Opus</option></select></label><button id="convertVideo" class="primary">Como abrir um formato incompatível</button> <a href="ajuda.html#codec" target="_blank">Ajuda de vídeo</a></div></div>
+      <div id="views" class="views" hidden>
+        <div id="beforePane" class="pane" hidden><span class="tag">ORIGINAL</span><canvas id="before"></canvas></div>
+        <div id="afterPane" class="pane"><span class="tag" id="afterTag">EDITADA</span><canvas id="after"></canvas><div id="cropBox" hidden></div></div>
+      </div>
+    </div>
+    <div id="videoControls" class="videoControls" hidden>
+      <div class="transport"><button id="play" title="Reproduzir / pausar">▶</button><span id="time">0:00 / 0:00</span><input type="range" id="seek" min="0" max="1" value="0" step=".01"><button id="frame" title="Exportar quadro">▣ Quadro</button></div>
+      <div class="trim"><label>Início (s)<input id="start" type="number" min="0" step=".01"></label><button id="markIn" title="Marcar instante atual como início">[</button><label>Fim (s)<input id="end" type="number" min="0" step=".01"></label><button id="markOut" title="Marcar instante atual como fim">]</button><label>Velocidade<select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label><label class="check"><input id="mute" type="checkbox"> Sem áudio</label></div>
+    </div>
+    <div class="status"><span id="status" role="status">Pronto</span><progress id="progress" hidden max="100" value="0"></progress><button id="cancel" hidden>Cancelar</button><span id="dims"></span></div>
+  </article>
+  <aside class="adjust">
+    <h2>AJUSTES</h2>
+    <button id="auto" class="primary wide">✦ Melhoria automática</button>
+    <p class="muted">Ajustes convencionais, sem IA.</p>
+    <div id="sliders"></div>
+    <section class="group"><h3>Predefinições</h3><div class="toolgrid"><button data-preset="natural">Natural</button><button data-preset="vivid">Vivo</button><button data-preset="mono">P&B</button><button data-preset="warm">Quente</button></div></section>
+    <section class="group"><h3>Exportação</h3><label id="photoFormatLabel">Formato da foto<select id="format"><option value="image/png">PNG (com transparência)</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label><label id="qualityLabel">Qualidade <span id="qualityValue">92%</span><input id="quality" type="range" min="10" max="100" value="92"></label><div id="videoExport" hidden><label>Formato<select id="videoFormat"><option value="webm">WebM</option><option value="mp4">MP4 (se suportado)</option></select></label><label>FPS<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label><label>Bitrate<select id="bitrate"><option value="2500000">2,5 Mbps</option><option value="5000000" selected>5 Mbps</option><option value="8000000">8 Mbps</option></select></label></div></section>
+  </aside>
+</main>
+
+<dialog id="modelDialog">
+  <h2>Motor de IA local</h2><div id="diagText" class="muted"></div>
+  <p>Instale o runtime conforme a ajuda. Selecione os modelos ONNX compatíveis ou use os arquivos nas pastas documentadas.</p>
+  <label>MODNet · retratos<input id="modnetFile" type="file" accept=".onnx"></label>
+  <label>Super-resolution-10 · 3×<input id="srFile" type="file" accept=".onnx"></label>
+  <p>Os arquivos selecionados são usados apenas nesta sessão.</p><button id="closeDiag">Fechar</button> <a href="ajuda.html#ia" target="_blank">Instruções</a>
+</dialog>
+</body></html>
