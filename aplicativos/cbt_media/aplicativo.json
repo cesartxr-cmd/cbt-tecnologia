@@ -1,0 +1,11 @@
+{
+  "schema": "cbt.app/1",
+  "id": "cbt_media",
+  "nome": "CBT Media Library",
+  "versao": "1.0",
+  "entrada": "index.html",
+  "icone": "▧",
+  "descricao": "Fotos, vídeos e catálogo em pastas locais.",
+  "categoria": "Biblioteca e mídia",
+  "ordem": 40
+}
