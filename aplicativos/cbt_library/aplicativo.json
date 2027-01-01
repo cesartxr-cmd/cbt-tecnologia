@@ -2,7 +2,7 @@
   "schema": "cbt.app/1",
   "id": "cbt_library",
   "nome": "CBT Library",
-  "versao": "1.1",
+  "versao": "1.2",
   "entrada": "index.html",
   "icone": "▤",
   "descricao": "Estantes, livros, leitor e editor HTML.",

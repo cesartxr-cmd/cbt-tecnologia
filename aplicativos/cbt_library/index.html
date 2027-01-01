@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="cbt-library" content="1.1">
-    <title>CBT Biblioteca Digital Web V1.1</title>
+    <title>CBT Biblioteca Digital Web V1.2</title>
     <style>
         /* Interface responsiva: madeira escura, lombadas e estantes. */
         :root {
@@ -369,15 +369,15 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
 </head>
 <body>
     <header class="topbar compact-bar">
-        <div class="brand" title="CBT Biblioteca Digital Web V1.1">
+        <div class="brand" title="CBT Biblioteca Digital Web V1.2">
             <div class="brand-mark" data-icon="library"></div>
-            <div><b>CBT Biblioteca Digital</b><small>CBT TECNOLOGIA · Web V1.1</small></div>
+            <div><b>CBT Biblioteca Digital</b><small>CBT TECNOLOGIA · Web V1.2</small></div>
         </div>
         <nav class="actions main-actions" aria-label="Gerenciar biblioteca">
             <button id="importBtn" class="primary icononly" title="Incluir livros" aria-label="Incluir livros" data-icon="plus"></button>
             <button style="display:none!important" disabled id="cloudBtn" type="button" title="Conectar OneDrive" aria-label="OneDrive"><span data-icon="cloud"></span><span id="cloudLabel">OneDrive</span></button>
             <button id="gitBook" title="Importar livro publicado no mesmo repositório">GitHub</button><button id="folderBtn" type="button" title="Abrir pasta Livros offline" aria-label="Pasta offline"><span data-icon="folder"></span><span id="folderLabel">Offline</span></button>
-            <button style="display:none!important" disabled id="cloudSync" class="icononly" type="button" hidden title="Atualizar acervo BLBTA" aria-label="Atualizar acervo BLBTA" data-icon="reset"></button>
+            <button id="cloudSync" class="icononly" type="button" title="Atualizar conteúdo do acervo" aria-label="Atualizar conteúdo do acervo" data-icon="reset"></button>
             <button id="batchBtn" class="icononly" title="Converter arquivos em lote" aria-label="Converter arquivos em lote" data-icon="convert"></button>
             <button id="newHtml" title="Editor HTML" aria-label="Editor HTML"><span data-icon="edit"></span> Editor HTML</button>
             <select id="backupMenu" aria-label="Backup e restauração" title="Backup e restauração"><option value="">Backup</option><option value="backupBtn">Exportar backup</option><option value="restoreBtn">Restaurar backup</option></select>
@@ -669,6 +669,7 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
         <div class="dlg-text">
             <p><b>Estantes:</b> a caixa Estantes reúne Novo e os nomes existentes. Clique para abrir uma estante; use o botão direito no nome (ou o ícone de edição) para renomear ou excluir sem perder os livros. O ícone de livros mostra o acervo completo; Visão geral abre os armários. Na caixa Organizar, escolha a ordenação por título, autor, formato, recentes ou última leitura; também é possível filtrar por formato. </p><p><b>Visualização:</b> use Zoom −/+ para diminuir ou aumentar as capas e reorganizar as estantes. Ajustar seleciona automaticamente a maior escala até 100% que cabe na área visível; se houver muitos livros, a rolagem vertical será utilizada. Fonte A−/A+ altera independentemente as legendas e o texto das capas geradas; 100% restaura o tamanho original. No modo Ajustar, a escala pode se adaptar à altura disponível.</p>
             <p><b>Incluir:</b> selecione vários arquivos de uma vez ou arraste-os para a estante. No modo local, a biblioteca guarda cópias locais. Nesta edição não há envio de livros nem sincronização na nuvem.</p>
+            <p><b>Atualizar conteúdo:</b> clique no botão de seta circular ao lado da pasta Livros para reler a pasta selecionada no computador. Os arquivos incluídos, removidos ou alterados são detectados sem guardar cópias dos livros no navegador. O botão não apaga arquivos e conserva a estante atual quando possível.</p>
             <p><b>GitHub:</b> use o botão GitHub para importar um livro publicado neste mesmo repositório. Para livros privados, selecione os arquivos ou a pasta local. Nenhum arquivo local é enviado ao GitHub.</p>
             <p><b>Ler:</b> clique na capa. PDF tem navegação por página, EPUB por capítulo e HTML/TXT por rolagem. Use +/− para ajustar a leitura.</p>
             <p><b>Gerenciar:</b> clique em ⋯ para alterar título, autor, estante, capa ou excluir. Use o ícone Selecionar vários livros e marque as capas desejadas; clique no primeiro e, mantendo Shift pressionado, clique no último para selecionar o intervalo inteiro, seguindo a ordem exibida. Esc cancela a seleção e sai do modo de seleção sem modificar os livros. Escolha Classificar ou Excluir selecionados. Há também um botão para selecionar todos os livros visíveis. A exclusão exige confirmação e não afeta os arquivos originais. A tela Gerenciar livro indica a cópia local e permite registrar o caminho original; o caminho informado também integra o backup.</p>
@@ -1008,7 +1009,7 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             $('cloudBtn').classList.toggle('cloud-online',cloud.active);
             $('cloudLabel').textContent=cloud.needsLogin?'Reconectar':cloud.active?'BLBTA':'OneDrive';
             $('cloudBtn').title=cloud.needsLogin?'Confirme novamente sua conta Microsoft':cloud.active?'OneDrive · BLBTA conectado':'Conectar OneDrive';
-            $('cloudSync').hidden=!cloud.active||cloud.needsLogin;
+            updateAcervoRefreshUI();
             $('cloudRetry').hidden=cloud.active||!cloud.token||cloud.authorizing||cloud.needsLogin;
             $('cloudPath').disabled=cloud.active||cloud.discovering||cloud.authorizing;
             $('cloudDisconnect').hidden=!cloud.active;
@@ -1022,6 +1023,29 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             $('storageNote').textContent=cloud.active?'OneDrive · BLBTA · livros carregados sob demanda':
                 'Armazenamento local · nenhum arquivo enviado à internet';
             folderUI();
+        }
+        function updateAcervoRefreshUI(){
+            const button=$('cloudSync');
+            const source=folder.active?'pasta sincronizada':cloud.active?'OneDrive':'acervo';
+            const label='Atualizar conteúdo · '+source;
+            button.title=label;button.setAttribute('aria-label',label);
+            button.hidden=false;
+        }
+        // Compare a origem atual por ID e metadados do arquivo, não pelo título da capa.
+        function acervoDelta(before,after){
+            const old=new Map(before.map(b=>[b.id,b])),next=new Map(after.map(b=>[b.id,b]));
+            let added=0,removed=0,changed=0;
+            for(const b of after){
+                const previous=old.get(b.id);
+                if(!previous){added++;continue;}
+                if(['size','lastModified','cloudETag','physicalPath','folderPath','name'].some(k=>(previous[k]??'')!==(b[k]??'')))changed++;
+            }
+            for(const id of old.keys())if(!next.has(id))removed++;
+            return {added,removed,changed};
+        }
+        function acervoRefreshMessage(before,after,source){
+            const d=acervoDelta(before,after);
+            return 'Acervo atualizado ('+source+') · '+d.added+' incluído(s), '+d.removed+' removido(s), '+d.changed+' alterado(s) · '+after.length+' livros.';
         }
         function cloudReadSetting(key){try{return localStorage.getItem(key)||'';}catch{return '';}}
         function cloudWriteSetting(key,value){try{localStorage.setItem(key,value);}catch{}}
@@ -1391,11 +1415,21 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             cloud.catalog=snap.state;render();cloudUI();
         }
         async function cloudRefresh(quiet=false){
-            if(!cloud.active)return;
-            if(!quiet)busy('Atualizando BLBTA…');
-            try{await cloudTask(async()=>applyCloudSnapshot(await cloudSnapshot()));if(!quiet)toast('Acervo BLBTA atualizado.');}
-            catch(e){if(!quiet)toast('Não foi possível atualizar BLBTA: '+e.message);}
-            finally{if(!quiet)busy('');}
+            if(!cloud.active)return false;
+            if(!quiet)busy('Consultando o OneDrive…');
+            const before=books.slice(),previousRoot=cloud.root;
+            try{
+                await cloudTask(async()=>{
+                    const snap=await cloudSnapshot();
+                    applyCloudSnapshot(snap);
+                });
+                if(!quiet)toast(acervoRefreshMessage(before,books,'OneDrive'));
+                return true;
+            }catch(e){
+                if(cloud.active)cloud.root=previousRoot;
+                if(!quiet)toast('Não foi possível atualizar o OneDrive. Acervo anterior mantido: '+e.message);
+                return false;
+            }finally{if(!quiet)busy('');}
         }
         async function cloudAfterLogin(){
             if(cloud.discovering)return;
@@ -1559,7 +1593,7 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
         function folderUI(){
             $('folderBtn').classList.toggle('cloud-online',folder.active);
             $('folderLabel').textContent=folder.active?'Livros':'Offline';
-            $('folderRefresh').hidden=!folder.active;
+            $('folderRefresh').hidden=!folder.active;updateAcervoRefreshUI();
             $('folderExit').hidden=!folder.active;
             $('folderRecover').hidden=!folder.active;
             $('folderStatus').textContent=folder.active?folder.label+' · '+books.length+' livros':'Nenhuma pasta selecionada.';
@@ -1588,7 +1622,8 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             return {root,entries,dirs,handle:null};
         }
         const refFile=async ref=>ref instanceof Blob?ref:ref.getFile();
-        async function loadFolder(snapshot){
+        async function loadFolder(snapshot,{refresh=false}={}){
+            const before=refresh?books.slice():[],previousRoom=roomMode,previousCategory=$('category').value,previousScroll=$('shelfView').scrollTop;
             const {root,entries,dirs,handle}=snapshot;
             const livros=[...dirs].find(p=>!p.includes('/')&&p.toLocaleLowerCase('pt-BR')==='livros');
             const prefix=livros?livros+'/':'';
@@ -1618,9 +1653,14 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
                 for(const path of shelfAncestors(category))categories.add(path);
                 const id='folder:'+encodeURIComponent(key)+'/'+rel, old=records.get(id);
                 const catalog=catalogByPath.get('BLBTA/Livros/'+rel);
+                // Se um arquivo desaparecer durante a leitura, não o mantenha na lista.
+                // Erros de permissão ou I/O invalidam a atualização inteira.
+                let f;try{f=await refFile(x.ref);}catch(error){
+                    if(error.name==='NotFoundError')continue;
+                    throw error;
+                }
                 paths.set(id,x.ref);
                 if(old?.hidden)continue;
-                let f=null;try{f=await refFile(x.ref);}catch{}
                 const initial={id,folderPath:rel,name,format:formatOf(name),size:f?.size||0,title:baseName(name),author:'',category,cover:'',autoCover:'',
                     added:f?.lastModified||Date.now(),lastRead:0,position:0,scroll:0,percent:0,zoom:1};
                 const book={...initial,...(catalog?cleanMeta(catalog):{}),...(old||{}),id,folderPath:rel,name,format:initial.format,
@@ -1634,15 +1674,30 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             cloudWriteSetting(CLOUD_AUTO,'0');
             books=list;shelfNames=[...new Set([...categories,...list.map(b=>b.category).filter(Boolean)])];
             try{const extra=JSON.parse(localStorage.getItem('cbt.folder.shelves.'+key)||'[]');shelfNames=[...new Set([...shelfNames,...extra])];}catch{}
-            roomMode=true;clearBulk();bulkMode=false;$('search').value='';$('format').value='';$('category').value='';
-            render();cloudUI();folderUI();$('folderDialog').close();toast('Pasta carregada · '+list.length+' livros.');
+            clearBulk();bulkMode=false;
+            if(refresh){
+                // Preserve estante, pesquisa e ordenação enquanto a pasta existir.
+                const valid=previousCategory===''||previousCategory==='__none__'||shelfNames.includes(previousCategory);
+                roomMode=valid?previousRoom:true;
+                if(!valid)$('category').value='';
+            }else{
+                roomMode=true;$('search').value='';$('format').value='';$('category').value='';
+            }
+            render();
+            if(refresh)$('shelfView').scrollTop=roomMode!==previousRoom?0:previousScroll;
+            cloudUI();folderUI();if($('folderDialog').open)$('folderDialog').close();
+            toast(refresh?acervoRefreshMessage(before,list,'pasta sincronizada'):'Pasta carregada · '+list.length+' livros.');
         }
-        async function runFolder(snapshotPromise){
-            if(!cloudCanSwitch()){toast('Encerre a leitura ou edição primeiro.');return;}
-            busy('Lendo estrutura de pastas…');
-            try{await loadFolder(await snapshotPromise);}
-            catch(e){toast('Não foi possível ler a pasta: '+e.message);$('folderStatus').textContent=e.message;}
-            finally{busy('');}
+        async function runFolder(snapshotPromise,{refresh=false}={}){
+            if(!cloudCanSwitch()){toast('Encerre a leitura ou edição primeiro.');return false;}
+            busy(refresh?'Atualizando conteúdo da pasta sincronizada…':'Lendo estrutura de pastas…');
+            try{
+                await loadFolder(await (typeof snapshotPromise==='function'?snapshotPromise():snapshotPromise),{refresh});
+                return true;
+            }catch(e){
+                toast((refresh?'Não foi possível atualizar. Acervo anterior mantido: ':'Não foi possível ler a pasta: ')+e.message);
+                $('folderStatus').textContent=e.message;return false;
+            }finally{busy('');}
         }
         $('folderBtn').onclick=()=>{
             if(!cloudCanSwitch()){toast('Encerre a leitura ou edição primeiro.');return;}
@@ -1656,7 +1711,21 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             try{const handle=await window.showDirectoryPicker({mode:'readwrite'});await runFolder(folderFromHandle(handle));}
             catch(e){if(e.name!=='AbortError')toast('Acesso à pasta não autorizado: '+e.message);}
         };
-        $('folderRefresh').onclick=()=>{if(folder.handle)runFolder(folderFromHandle(folder.handle));else $('folderPick').click();};
+        async function refreshAcervo(){
+            if(!cloudCanSwitch()){toast('Encerre a leitura ou edição e aguarde a operação atual.');return false;}
+            if(folder.active){
+                if(!folder.handle){toast('Selecione novamente a pasta Livros.');$('folderBtn').click();return false;}
+                const handle=folder.handle;
+                return runFolder(()=>folderFromHandle(handle),{refresh:true});
+            }
+            if(cloud.active){
+                if(cloud.needsLogin){toast('Reconecte o OneDrive para atualizar o acervo.');$('cloudBtn').click();return false;}
+                return cloudRefresh();
+            }
+            toast('Selecione a pasta Livros antes de atualizar.');
+            return false;
+        }
+        $('folderRefresh').onclick=refreshAcervo;
         $('folderRecover').onclick=async()=>{
             if(!folder.active||!confirm('Reincluir livros ocultos deste acervo offline?'))return;
             try{
@@ -1702,7 +1771,7 @@ body.shelf-focus #focusName{margin-right:auto;white-space:nowrap}
             catch(e){cloudMessage(e.message,true);}
         };
         $('cloudClose').onclick=()=>$('cloudDialog').close();
-        $('cloudSync').onclick=async()=>{if(cloudCanSwitch())await cloudRefresh();else toast('Encerre a leitura ou edição e aguarde a operação atual.');};
+        $('cloudSync').onclick=refreshAcervo;
         $('cloudDisconnect').onclick=async()=>{
             if(!cloudCanSwitch()){cloudMessage('Encerre a leitura ou edição e aguarde a operação atual.',true);return;}
             cloud.active=false;cloud.epoch++;cloud.token=cloud.refresh='';cloud.root=null;cloud.catalog=null;cloud.expires=0;cloud.needsLogin=false;
